@@ -1,13 +1,17 @@
 import ctypes
 import customtkinter as ctk
 import tkinter as tk
-from Controller_NVS import Controller_NVS
+from Contollers.Controller_NVS import *
+from Contollers.Controller_import_frame import *
+from Contollers.Controller_login_frame import *
 
 ctypes.windll.shcore.SetProcessDpiAwareness(1)
 
-class NVS_valdymas(Controller_NVS):
+class NVS_valdymas:
 
     def __init__(self, top):
+        ctk.set_appearance_mode("Dark")
+        ctk.set_default_color_theme("blue")
         super().__init__()
         self.top = top
         top.geometry("805x505+468+138")
@@ -35,10 +39,10 @@ class NVS_valdymas(Controller_NVS):
         self.menu_frame.place(relx=0.01, rely=0.223)
 
         # Menu buttons
-        self.menu_login_btn = ctk.CTkButton(self.menu_frame, text="PRISJUNGIMAS", command=lambda: self.show_login_frame(self.import_frame, self.login_frame, self.write_email_frame), width=157, height=50)
+        self.menu_login_btn = ctk.CTkButton(self.menu_frame, text="PRISIJUNGIMAS", command=lambda:show_login_frame(self.import_frame, self.login_frame, self.write_email_frame), width=157, height=50)
         self.menu_login_btn.place(relx=0.05, rely=0.230)
 
-        self.menu_write_email_btn = ctk.CTkButton(self.menu_frame, text="RAŠYTI LAIŠKĄ", command=lambda:self.show_write_email_frame(self.import_frame, self.login_frame, self.write_email_frame), width=157, height=50)
+        self.menu_write_email_btn = ctk.CTkButton(self.menu_frame, text="RAŠYTI LAIŠKĄ", command=lambda:show_write_email_frame(self.import_frame, self.login_frame, self.write_email_frame), width=157, height=50)
         self.menu_write_email_btn.place(relx=0.05, rely=0.405)
 
         self.menu_help_btn = ctk.CTkButton(self.menu_frame, text="PAGALBA", command=None, width=157, height=50)
@@ -47,7 +51,7 @@ class NVS_valdymas(Controller_NVS):
         self.menu_night_mode_checkbtn = ctk.CTkCheckBox(self.menu_frame, text="NAKTINIS RĖŽIMAS", variable=self.che53, command=None)
         self.menu_night_mode_checkbtn.place(relx=0.063, rely=0.750, relheight=0.184, relwidth=0.975)
 
-        self.menu_import_btn = ctk.CTkButton(self.menu_frame, text="IMPORTUOTI", command=lambda:self.show_import_frame(self.import_frame, self.login_frame, self.write_email_frame), width=157, height=50)
+        self.menu_import_btn = ctk.CTkButton(self.menu_frame, text="IMPORTUOTI", command=lambda:show_import_frame(self.import_frame, self.login_frame, self.write_email_frame), width=157, height=50)
         self.menu_import_btn.place(relx=0.05, rely=0.05)
 
         # Main content area
@@ -109,10 +113,10 @@ class NVS_valdymas(Controller_NVS):
         self.gmail_entry = ctk.CTkEntry(self.login_frame, width=300, height=20)
         self.gmail_entry.place(relx=0.150, rely=0.279)
 
-        self.password_entry = ctk.CTkEntry(self.login_frame, width=200, height=20)
+        self.password_entry = ctk.CTkEntry(self.login_frame, width=200, height=20, show="*")
         self.password_entry.place(relx=0.265, rely=0.465)
 
-        self.login_btn = ctk.CTkButton(self.login_frame, text="PRISIJUNGTI", command=None, width=85, height=26)
+        self.login_btn = ctk.CTkButton(self.login_frame, text="PRISIJUNGTI", command=lambda:login_user(self.password_entry, self.gmail_entry, self.username_label), width=85, height=26)
         self.login_btn.place(relx=0.371, rely=0.651)
 
         # Import frame
@@ -125,7 +129,7 @@ class NVS_valdymas(Controller_NVS):
         self.generate_pdf_label = ctk.CTkLabel(self.import_frame, text="sugeneruota:0/", width=114, height=21)
         self.generate_pdf_label.place(relx=0.556, rely=0.852)
 
-        self.generate_pdf_btn = ctk.CTkButton(self.import_frame, text="GENERUOTI PDF", command=None, width=97, height=26)
+        self.generate_pdf_btn = ctk.CTkButton(self.import_frame, text="GENERUOTI PDF", command=lambda:self.generate_pdf(), width=97, height=26)
         self.generate_pdf_btn.place(relx=0.046, rely=0.754)
 
         self.inside_import_frame = ctk.CTkFrame(self.import_frame, width=440, height=188)
@@ -137,9 +141,13 @@ class NVS_valdymas(Controller_NVS):
         self.import_label = ctk.CTkLabel(self.inside_import_frame, text="PASIRINKITE EXCEL FAILĄ:", width=141, height=21)
         self.import_label.place(relx=0.024, rely=0.204)
 
-        self.import_btn = ctk.CTkButton(self.inside_import_frame, text="IMPORTUOTI", command=lambda: self.import_file(self.imported_users_textbox), width=87, height=26)
+        self.import_btn = ctk.CTkButton(self.inside_import_frame, text="IMPORTUOTI", command=lambda: import_file(self.imported_users_textbox), width=87, height=26)
         self.import_btn.place(relx=0.096, rely=0.471)
 
         # Hide all frames initially except for import_frame
         self.write_email_frame.place_forget()
         self.login_frame.place_forget()
+
+        print(f"import_frame: {self.import_frame}")
+        print(f"login_frame: {self.login_frame}")
+        print(f"write_email_frame: {self.write_email_frame}")
