@@ -2,7 +2,6 @@
 import smtplib
 from tkinter import messagebox
 from Common import safe_print
-
 def check_gmail_validity(gmail, password):
     try:
         # Attempt to connect to Gmail's SMTP server
@@ -27,7 +26,8 @@ def login_user(password_entry, email_entry, label):
         messagebox.showerror("Klaida", "Neteisingi prisijungimo duomenys. Patikrinkite gmail arba slaptažodį.")
     elif check_gmail_validity(login_gmail, login_password) == 1:
         messagebox.showinfo("Sėkmė", "Prisijungimas sėkmingas!")
-        main_user = f"Sveiki, {login_gmail}"
+        username = login_gmail.split("@")[0]
+        main_user = f"Sveiki, {username}"
         label.configure(text=main_user)
     else:
         safe_print("No internet")

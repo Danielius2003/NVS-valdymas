@@ -4,11 +4,13 @@ import tkinter as tk
 from Contollers.Controller_NVS import *
 from Contollers.Controller_import_frame import *
 from Contollers.Controller_login_frame import *
+from Contollers.Contoller_write_email_frame import *
+from Users_storage import users
+
 
 ctypes.windll.shcore.SetProcessDpiAwareness(1)
 
 class NVS_valdymas:
-
     def __init__(self, top):
         ctk.set_appearance_mode("Dark")
         ctk.set_default_color_theme("blue")
@@ -20,8 +22,8 @@ class NVS_valdymas:
         top.resizable(1,  1)
         top.title("NVS valdymas")
 
-        self.che53 = tk.IntVar()
-        self.che69 = tk.IntVar()
+        login_gmail = ""
+        login_password = ""
 
         # Create a main frame to hold everything
         self.main_frame = ctk.CTkFrame(self.top, width=460, height=413)
@@ -48,7 +50,7 @@ class NVS_valdymas:
         self.menu_help_btn = ctk.CTkButton(self.menu_frame, text="PAGALBA", command=None, width=157, height=50)
         self.menu_help_btn.place(relx=0.05, rely=0.585)
 
-        self.menu_night_mode_checkbtn = ctk.CTkCheckBox(self.menu_frame, text="NAKTINIS RĖŽIMAS", variable=self.che53, command=None)
+        self.menu_night_mode_checkbtn = ctk.CTkCheckBox(self.menu_frame, text="NAKTINIS RĖŽIMAS", command=None)
         self.menu_night_mode_checkbtn.place(relx=0.063, rely=0.750, relheight=0.184, relwidth=0.975)
 
         self.menu_import_btn = ctk.CTkButton(self.menu_frame, text="IMPORTUOTI", command=lambda:show_import_frame(self.import_frame, self.login_frame, self.write_email_frame), width=157, height=50)
@@ -88,11 +90,14 @@ class NVS_valdymas:
 
         self.user_selection_listbox = tk.Listbox(self.send_email_frame, selectmode=tk.MULTIPLE, width=25, height=10)
         self.user_selection_listbox.place(relx=0.505, rely=0.162, relheight=0.768, relwidth=0.456)
-        
+        update_user_listbox(self.user_selection_listbox)
+
         self.user_selection_label = ctk.CTkLabel(self.send_email_frame, text="PASIRINKITE KAM SIŲSTI:", width=144, height=21)
         self.user_selection_label.place(relx=0.480, rely=0.054)
 
-        self.checkbox_people = ctk.CTkCheckBox(self.send_email_frame, text="PAŽYMĖTI VISUS ŽMONES", variable=self.che69)
+        checkbox_people_var = tk.BooleanVar()
+        self.checkbox_people = ctk.CTkCheckBox(self.send_email_frame, text="PAŽYMĖTI VISUS ŽMONES", variable=checkbox_people_var, 
+                                            command=lambda: self.toggle_selection_checkbox_people(self.user_selection_listbox, checkbox_people_var))
         self.checkbox_people.place(relx=0.024, rely=0.216, relheight=0.135, relwidth=0.402)
 
         self.send_email_progressbar = ctk.CTkProgressBar(self.send_email_frame, orientation="horizontal", width=150, mode="determinate")
@@ -101,12 +106,13 @@ class NVS_valdymas:
         self.send_email_progressbar_label = ctk.CTkLabel(self.send_email_frame, text="išsiųsta:0/", width=83, height=17)
         self.send_email_progressbar_label.place(relx=0.118, rely=0.757)
 
-        self.send_email_btn = ctk.CTkButton(self.send_email_frame, text="SIŲSTI", command=None, width=77, height=26)
+        self.send_email_btn = ctk.CTkButton(self.send_email_frame, text="SIŲSTI", command=lambda:send_email_btn_pressed(self.subject_entry.get(), self.password_entry.get(), self.user_selection_listbox, self.send_email_progressbar, self.send_email_progressbar_label, users, login_gmail, login_password), width=77, height=26)
         self.send_email_btn.place(relx=0.100, rely=0.378)
 
         # Login frame
         self.login_frame = ctk.CTkFrame(self.main_frame_content, width=407, height=213)
         self.login_frame.place(relx=0.043, rely=0.192)
+
         self.login_label = ctk.CTkLabel(self.login_frame, text="PRISIJUNGIMAS", width=144, height=21, font=("Roboto", 24))
         self.login_label.place(relx=0.305, rely=0.093)
 
