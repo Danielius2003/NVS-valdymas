@@ -5,7 +5,7 @@ from Contollers.Controller_NVS import *
 from Contollers.Controller_import_frame import *
 from Contollers.Controller_login_frame import *
 from Contollers.Contoller_write_email_frame import *
-from Users_storage import users
+import Import
 
 
 ctypes.windll.shcore.SetProcessDpiAwareness(1)
@@ -40,11 +40,11 @@ class NVS_valdymas:
         self.menu_frame = ctk.CTkFrame(self.main_frame, width=170, height=307)
         self.menu_frame.place(relx=0.01, rely=0.223)
 
-        # Menu buttons
+# Menu buttons
         self.menu_login_btn = ctk.CTkButton(self.menu_frame, text="PRISIJUNGIMAS", command=lambda:show_login_frame(self.import_frame, self.login_frame, self.write_email_frame), width=157, height=50)
         self.menu_login_btn.place(relx=0.05, rely=0.230)
 
-        self.menu_write_email_btn = ctk.CTkButton(self.menu_frame, text="RAŠYTI LAIŠKĄ", command=lambda:show_write_email_frame(self.import_frame, self.login_frame, self.write_email_frame), width=157, height=50)
+        self.menu_write_email_btn = ctk.CTkButton(self.menu_frame, text="RAŠYTI LAIŠKĄ", command=lambda:show_write_email_frame(self.import_frame, self.login_frame, self.write_email_frame, self.user_selection_listbox), width=157, height=50)
         self.menu_write_email_btn.place(relx=0.05, rely=0.405)
 
         self.menu_help_btn = ctk.CTkButton(self.menu_frame, text="PAGALBA", command=None, width=157, height=50)
@@ -54,13 +54,15 @@ class NVS_valdymas:
         self.menu_night_mode_checkbtn.place(relx=0.063, rely=0.750, relheight=0.184, relwidth=0.975)
 
         self.menu_import_btn = ctk.CTkButton(self.menu_frame, text="IMPORTUOTI", command=lambda:show_import_frame(self.import_frame, self.login_frame, self.write_email_frame), width=157, height=50)
+        for user in Import.users:
+            print(f"users from menu:{user.name_code}")
         self.menu_import_btn.place(relx=0.05, rely=0.05)
 
         # Main content area
         self.main_frame_content = ctk.CTkFrame(self.top, width=480, height=413)
         self.main_frame_content.place(relx=0.275, rely=0.0, relheight=1.01, relwidth=0.743)
 
-        # Write email frame
+# Write email frame
         self.write_email_frame = ctk.CTkFrame(self.main_frame_content, width=426, height=411)
         self.write_email_frame.place(relx=0.0, rely=0.0)
 
@@ -90,14 +92,14 @@ class NVS_valdymas:
 
         self.user_selection_listbox = tk.Listbox(self.send_email_frame, selectmode=tk.MULTIPLE, width=25, height=10)
         self.user_selection_listbox.place(relx=0.505, rely=0.162, relheight=0.768, relwidth=0.456)
-        update_user_listbox(self.user_selection_listbox)
+        #update_user_listbox(self.user_selection_listbox)
 
         self.user_selection_label = ctk.CTkLabel(self.send_email_frame, text="PASIRINKITE KAM SIŲSTI:", width=144, height=21)
         self.user_selection_label.place(relx=0.480, rely=0.054)
 
         checkbox_people_var = tk.BooleanVar()
         self.checkbox_people = ctk.CTkCheckBox(self.send_email_frame, text="PAŽYMĖTI VISUS ŽMONES", variable=checkbox_people_var, 
-                                            command=lambda: self.toggle_selection_checkbox_people(self.user_selection_listbox, checkbox_people_var))
+                                            command=lambda: toggle_selection_checkbox_people(self.user_selection_listbox, checkbox_people_var))
         self.checkbox_people.place(relx=0.024, rely=0.216, relheight=0.135, relwidth=0.402)
 
         self.send_email_progressbar = ctk.CTkProgressBar(self.send_email_frame, orientation="horizontal", width=150, mode="determinate")
@@ -106,10 +108,10 @@ class NVS_valdymas:
         self.send_email_progressbar_label = ctk.CTkLabel(self.send_email_frame, text="išsiųsta:0/", width=83, height=17)
         self.send_email_progressbar_label.place(relx=0.118, rely=0.757)
 
-        self.send_email_btn = ctk.CTkButton(self.send_email_frame, text="SIŲSTI", command=lambda:send_email_btn_pressed(self.subject_entry.get(), self.password_entry.get(), self.user_selection_listbox, self.send_email_progressbar, self.send_email_progressbar_label, users, login_gmail, login_password), width=77, height=26)
+        self.send_email_btn = ctk.CTkButton(self.send_email_frame, text="SIŲSTI", command=lambda:send_email_btn_pressed(self.subject_entry.get(), self.password_entry.get(), self.user_selection_listbox, self.send_email_progressbar, self.send_email_progressbar_label, Users_storage.users, login_gmail, login_password), width=77, height=26)
         self.send_email_btn.place(relx=0.100, rely=0.378)
 
-        # Login frame
+# Login frame
         self.login_frame = ctk.CTkFrame(self.main_frame_content, width=407, height=213)
         self.login_frame.place(relx=0.043, rely=0.192)
 
@@ -125,7 +127,7 @@ class NVS_valdymas:
         self.login_btn = ctk.CTkButton(self.login_frame, text="PRISIJUNGTI", command=lambda:login_user(self.password_entry, self.gmail_entry, self.username_label), width=85, height=26)
         self.login_btn.place(relx=0.371, rely=0.651)
 
-        # Import frame
+# Import frame
         self.import_frame = ctk.CTkFrame(self.main_frame_content, width=457, height=301)
         self.import_frame.place(relx=0.022, rely=0.096)
 
@@ -135,7 +137,7 @@ class NVS_valdymas:
         self.generate_pdf_label = ctk.CTkLabel(self.import_frame, text="sugeneruota:0/", width=114, height=21)
         self.generate_pdf_label.place(relx=0.556, rely=0.852)
 
-        self.generate_pdf_btn = ctk.CTkButton(self.import_frame, text="GENERUOTI PDF", command=lambda:self.generate_pdf(), width=97, height=26)
+        self.generate_pdf_btn = ctk.CTkButton(self.import_frame, text="GENERUOTI PDF", command=lambda:generate_pdfs(Import.users, self.generate_pdf_progressbar, self.generate_pdf_label), width=97, height=26)
         self.generate_pdf_btn.place(relx=0.046, rely=0.754)
 
         self.inside_import_frame = ctk.CTkFrame(self.import_frame, width=440, height=188)
@@ -154,6 +156,3 @@ class NVS_valdymas:
         self.write_email_frame.place_forget()
         self.login_frame.place_forget()
 
-        print(f"import_frame: {self.import_frame}")
-        print(f"login_frame: {self.login_frame}")
-        print(f"write_email_frame: {self.write_email_frame}")

@@ -4,8 +4,9 @@ from fuzzywuzzy import fuzz, process
 from num2words import num2words
 import openpyxl
 from tkinter import messagebox
+import Users_storage
 
-users = []
+users=[]
 
 def number_to_words(number):
         if number is None:
@@ -31,7 +32,6 @@ def get_cell_value(cell):
 
 def import_users(file_path):
     counter = 0
-    global users
     users.clear()  # Clear the existing list of users before importing new ones
     
     missing_data_users = []
@@ -165,11 +165,11 @@ def import_users(file_path):
 
     except Exception as e:
         messagebox.showerror("Error", f"{e}")
-    for user in users:
+    '''for user in users:
         safe_print(f"Imported Data - Data: {user.date}, Number:{user.nr}, Name: {user.name_code}, Price: {user.parents_name}, "
                    f"Program: {user.program}, price4: {user.price4}, price4 in words: {user.price4_in_words}, price5: {user.price5}, "
                    f"price 5 in words: {user.price5_in_words}, price7: {user.price7}, price7 in words: {user.price7_in_words}, supplier: {user.supplier}, "
                    f"Sign: {user.sign}, student guardian: {user.student_guardian}, gmail: {user.email}"
-                )  
+                )  '''
         
 #import_users("C:/Users/bdani/NVS-valdymas/NVS DUOMENYS.xlsx")
