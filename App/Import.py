@@ -4,7 +4,6 @@ from fuzzywuzzy import fuzz, process
 from num2words import num2words
 import openpyxl
 from tkinter import messagebox
-import Users_storage
 
 users=[]
 

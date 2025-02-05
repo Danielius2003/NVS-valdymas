@@ -2,9 +2,11 @@ import ctypes
 import customtkinter as ctk
 import tkinter as tk
 from Contollers.Controller_NVS import *
-from Contollers.Controller_import_frame import *
-from Contollers.Controller_login_frame import *
 from Contollers.Contoller_write_email_frame import *
+from Contollers.Controller_import_frame import *
+from Contollers import Controller_login_frame
+from tkinter import ttk
+
 import Import
 
 
@@ -22,15 +24,12 @@ class NVS_valdymas:
         top.resizable(1,  1)
         top.title("NVS valdymas")
 
-        login_gmail = ""
-        login_password = ""
-
         # Create a main frame to hold everything
-        self.main_frame = ctk.CTkFrame(self.top, width=460, height=413)
+        self.main_frame = ctk.CTkFrame(self.top, width=460, height=420)
         self.main_frame.place(relx=0.0, rely=0.0, relheight=1.01, relwidth=0.743)
 
         # Create Labels
-        self.username_label = ctk.CTkLabel(self.main_frame, text="Label", width=35, height=23)
+        self.username_label = ctk.CTkLabel(self.main_frame, text="", width=35, height=23, font=("Roboto", 12))
         self.username_label.place(relx=0.05, rely=0.157, anchor='w')
 
         self.app_name_label = ctk.CTkLabel(self.main_frame, text="NVS valdymas", width=138, height=22, font=("Roboto", 24))
@@ -41,10 +40,10 @@ class NVS_valdymas:
         self.menu_frame.place(relx=0.01, rely=0.223)
 
 # Menu buttons
-        self.menu_login_btn = ctk.CTkButton(self.menu_frame, text="PRISIJUNGIMAS", command=lambda:show_login_frame(self.import_frame, self.login_frame, self.write_email_frame), width=157, height=50)
+        self.menu_login_btn = ctk.CTkButton(self.menu_frame, text="PRISIJUNGIMAS", command=lambda:show_login_frame(self.import_frame, self.login_frame, self.write_email_frame, self.menu_login_btn, self.all_menu_buttons), width=157, height=50)
         self.menu_login_btn.place(relx=0.05, rely=0.230)
 
-        self.menu_write_email_btn = ctk.CTkButton(self.menu_frame, text="RAŠYTI LAIŠKĄ", command=lambda:show_write_email_frame(self.import_frame, self.login_frame, self.write_email_frame, self.user_selection_listbox), width=157, height=50)
+        self.menu_write_email_btn = ctk.CTkButton(self.menu_frame, text="RAŠYTI LAIŠKĄ", command=lambda:show_write_email_frame(self.import_frame, self.login_frame, self.write_email_frame, self.user_selection_listbox, self.menu_write_email_btn, self.all_menu_buttons), width=157, height=50)
         self.menu_write_email_btn.place(relx=0.05, rely=0.405)
 
         self.menu_help_btn = ctk.CTkButton(self.menu_frame, text="PAGALBA", command=None, width=157, height=50)
@@ -53,13 +52,15 @@ class NVS_valdymas:
         self.menu_night_mode_checkbtn = ctk.CTkCheckBox(self.menu_frame, text="NAKTINIS RĖŽIMAS", command=None)
         self.menu_night_mode_checkbtn.place(relx=0.063, rely=0.750, relheight=0.184, relwidth=0.975)
 
-        self.menu_import_btn = ctk.CTkButton(self.menu_frame, text="IMPORTUOTI", command=lambda:show_import_frame(self.import_frame, self.login_frame, self.write_email_frame), width=157, height=50)
+        self.menu_import_btn = ctk.CTkButton(self.menu_frame, text="IMPORTUOTI", command=lambda:show_import_frame(self.import_frame, self.login_frame, self.write_email_frame, self.menu_import_btn, self.all_menu_buttons), width=157, height=50)
         for user in Import.users:
             print(f"users from menu:{user.name_code}")
         self.menu_import_btn.place(relx=0.05, rely=0.05)
 
+        self.all_menu_buttons = [self.menu_login_btn, self.menu_write_email_btn, self.menu_help_btn, self.menu_import_btn]
+
         # Main content area
-        self.main_frame_content = ctk.CTkFrame(self.top, width=480, height=413)
+        self.main_frame_content = ctk.CTkFrame(self.top, width=480, height=415)
         self.main_frame_content.place(relx=0.275, rely=0.0, relheight=1.01, relwidth=0.743)
 
 # Write email frame
@@ -73,8 +74,8 @@ class NVS_valdymas:
         self.body_label = ctk.CTkLabel(self.body_frame, text="LAIŠKAS:", width=54, height=21)
         self.body_label.place(relx=0.024, rely=0.444)
 
-        self.body_entry = ctk.CTkTextbox(self.body_frame, wrap="word", width=300, height=110)
-        self.body_entry.place(relx=0.165, rely=0.074)
+        self.body_textbox = ctk.CTkTextbox(self.body_frame, wrap="word", width=300, height=110)
+        self.body_textbox.place(relx=0.165, rely=0.074)
 
         # Subject frame within write_email_frame
         self.subject_frame = ctk.CTkFrame(self.write_email_frame, width=410, height=60)
@@ -95,20 +96,20 @@ class NVS_valdymas:
         #update_user_listbox(self.user_selection_listbox)
 
         self.user_selection_label = ctk.CTkLabel(self.send_email_frame, text="PASIRINKITE KAM SIŲSTI:", width=144, height=21)
-        self.user_selection_label.place(relx=0.480, rely=0.054)
+        self.user_selection_label.place(relx=0.5, rely=0.05)
 
         checkbox_people_var = tk.BooleanVar()
         self.checkbox_people = ctk.CTkCheckBox(self.send_email_frame, text="PAŽYMĖTI VISUS ŽMONES", variable=checkbox_people_var, 
-                                            command=lambda: toggle_selection_checkbox_people(self.user_selection_listbox, checkbox_people_var))
+                                            command=lambda: toggle_selection_checkbox_people(self.user_selection_listbox, checkbox_people_var), font=("Roboto", 10))
         self.checkbox_people.place(relx=0.024, rely=0.216, relheight=0.135, relwidth=0.402)
 
-        self.send_email_progressbar = ctk.CTkProgressBar(self.send_email_frame, orientation="horizontal", width=150, mode="determinate")
-        self.send_email_progressbar.place(relx=0.024, rely=0.595)
+        self.send_email_progressbar = ttk.Progressbar(self.send_email_frame, orient="horizontal", length=175, mode="determinate")
+        self.send_email_progressbar.place(relx=0.05, rely=0.595)
 
-        self.send_email_progressbar_label = ctk.CTkLabel(self.send_email_frame, text="išsiųsta:0/", width=83, height=17)
-        self.send_email_progressbar_label.place(relx=0.118, rely=0.757)
+        self.send_email_progressbar_label = ctk.CTkLabel(self.send_email_frame, text=f"išsiųsta:0/{len(Import.users)}", width=83, height=17)
+        self.send_email_progressbar_label.place(relx=0.130, rely=0.757)
 
-        self.send_email_btn = ctk.CTkButton(self.send_email_frame, text="SIŲSTI", command=lambda:send_email_btn_pressed(self.subject_entry.get(), self.password_entry.get(), self.user_selection_listbox, self.send_email_progressbar, self.send_email_progressbar_label, Users_storage.users, login_gmail, login_password), width=77, height=26)
+        self.send_email_btn = ctk.CTkButton(self.send_email_frame, text="SIŲSTI", command=lambda:send_email_btn_pressed(self.subject_entry, self.body_textbox, self.user_selection_listbox, self.send_email_progressbar, self.send_email_progressbar_label, Import.users, Controller_login_frame.login_gmail, Controller_login_frame.login_password), width=77, height=26)
         self.send_email_btn.place(relx=0.100, rely=0.378)
 
 # Login frame
@@ -120,21 +121,23 @@ class NVS_valdymas:
 
         self.gmail_entry = ctk.CTkEntry(self.login_frame, width=300, height=20)
         self.gmail_entry.place(relx=0.150, rely=0.279)
+        self.gmail_entry.insert(0, "bdanielius2003@gmail.com")
 
         self.password_entry = ctk.CTkEntry(self.login_frame, width=200, height=20, show="*")
         self.password_entry.place(relx=0.265, rely=0.465)
+        self.password_entry.insert(0, "nhfzdqruubwucchj")
 
-        self.login_btn = ctk.CTkButton(self.login_frame, text="PRISIJUNGTI", command=lambda:login_user(self.password_entry, self.gmail_entry, self.username_label), width=85, height=26)
+        self.login_btn = ctk.CTkButton(self.login_frame, text="PRISIJUNGTI", command=lambda:Controller_login_frame.login_user(self.password_entry, self.gmail_entry, self.username_label), width=85, height=26)
         self.login_btn.place(relx=0.371, rely=0.651)
 
 # Import frame
         self.import_frame = ctk.CTkFrame(self.main_frame_content, width=457, height=301)
         self.import_frame.place(relx=0.022, rely=0.096)
 
-        self.generate_pdf_progressbar = ctk.CTkProgressBar(self.import_frame, orientation="horizontal", width=230, mode="determinate")
-        self.generate_pdf_progressbar.place(relx=0.417, rely=0.754)
+        self.generate_pdf_progressbar = ttk.Progressbar(self.import_frame, orient="horizontal", length=230, mode="determinate")
+        self.generate_pdf_progressbar.place(relx=0.450, rely=0.754)
 
-        self.generate_pdf_label = ctk.CTkLabel(self.import_frame, text="sugeneruota:0/", width=114, height=21)
+        self.generate_pdf_label = ctk.CTkLabel(self.import_frame, text=f"sugeneruota:0/{len(Import.users)}", width=114, height=21)
         self.generate_pdf_label.place(relx=0.556, rely=0.852)
 
         self.generate_pdf_btn = ctk.CTkButton(self.import_frame, text="GENERUOTI PDF", command=lambda:generate_pdfs(Import.users, self.generate_pdf_progressbar, self.generate_pdf_label), width=97, height=26)

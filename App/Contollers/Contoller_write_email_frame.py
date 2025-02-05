@@ -14,7 +14,7 @@ def toggle_selection_checkbox_people(user_selection_listbox, checkbox_people_var
         user_selection_listbox.select_clear(0, tk.END)
 
 
-def send_email_btn_pressed(subject_entry, body_entry, user_selection_listbox, progress_bar, label, users, login_gmail, login_password):
+def send_email_btn_pressed(subject_entry, body_textbox, user_selection_listbox, progress_bar, label, users, login_gmail, login_password):
     """Handles sending emails with PDF attachments to selected users."""
     selected_items = user_selection_listbox.curselection()  # Get selected users in the ListBox
 
@@ -27,8 +27,8 @@ def send_email_btn_pressed(subject_entry, body_entry, user_selection_listbox, pr
     sent_ppl_list = "\n"
     failed_ppl_list = "\n"
 
-    subject = subject_entry.get().strip()
-    body = body_entry.get("1.0", tk.END).strip()
+    subject = subject_entry.get()
+    body = body_textbox.get("1.0", tk.END).strip()
 
     total_items = len(selected_items)
     progress_bar["maximum"] = total_items
@@ -39,7 +39,7 @@ def send_email_btn_pressed(subject_entry, body_entry, user_selection_listbox, pr
         if not user.email:
             continue  # Skip if no email
 
-        pdf_file_path = f"{user.seria}{user.name}.pdf"
+        pdf_file_path = f"{user.name_code}.pdf"
         try:
             send_email(user.email, pdf_file_path, subject, body, login_gmail, login_password)
             sent_ppl_list += f"{user.nr}: {user.email}\n"
@@ -59,7 +59,8 @@ def send_email_btn_pressed(subject_entry, body_entry, user_selection_listbox, pr
         # Update progress bar
         progress_bar["value"] = selected_users_index
         label.configure(text=f"Išsiųsta: {selected_users_index}/{total_items}")
-        label.master.update_idletasks()  # Ensure UI updates properly
+        label.master.update_idletasks()
+        progress_bar.update()  # Ensure UI updates properly
 
     # Show appropriate message box based on success or failure
     if bad_signin_msg:
@@ -74,6 +75,7 @@ def send_email_btn_pressed(subject_entry, body_entry, user_selection_listbox, pr
 
 def send_email(to_email, pdf_path, subject, body, login_gmail, login_password):
     """Sends an email with a PDF attachment."""
+    print(f"email in send_email:{login_gmail}")
     msg = EmailMessage()
     msg["Subject"] = subject
     msg["From"] = login_gmail

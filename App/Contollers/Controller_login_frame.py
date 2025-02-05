@@ -3,6 +3,7 @@ import smtplib
 from tkinter import messagebox
 from Common import safe_print
 def check_gmail_validity(gmail, password):
+    print(f"login_gmail in login_user:{login_gmail}")
     try:
         # Attempt to connect to Gmail's SMTP server
         server = smtplib.SMTP_SSL("smtp.gmail.com", 465)
@@ -18,6 +19,7 @@ def check_gmail_validity(gmail, password):
             return 3
 
 def login_user(password_entry, email_entry, label):
+    global login_gmail, login_password
     login_gmail = email_entry.get()
     login_password = password_entry.get()
             

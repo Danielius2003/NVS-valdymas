@@ -45,13 +45,14 @@ def generate_pdfs(users, export_progress_bar, label):
         
         # Update progress bar value
         export_progress_bar["value"] = index
+        export_progress_bar.update()
         
         # Update label with percentage
         percentage = (index / total_users) * 100
         label.configure(text=f"Processing: {index}/{total_users} ({percentage:.2f}%)")
         
         # Refresh the progress bar and label to reflect updates
-        export_progress_bar.master.update_idletasks()
+        export_progress_bar.update()
         label.master.update_idletasks()
 
     # After processing, show the result message
@@ -62,4 +63,4 @@ def generate_pdfs(users, export_progress_bar, label):
 
     # Reset progress bar after completion
     export_progress_bar["value"] = 0
-    label.config(text="Processing Complete")
+    #label.configure(text="Processing Complete")
