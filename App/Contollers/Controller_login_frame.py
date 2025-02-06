@@ -27,10 +27,12 @@ def login_user(password_entry, email_entry, label):
     if check_gmail_validity(login_gmail, login_password) == 2:
         messagebox.showerror("Klaida", "Neteisingi prisijungimo duomenys. Patikrinkite gmail arba slaptažodį.")
     elif check_gmail_validity(login_gmail, login_password) == 1:
-        messagebox.showinfo("Sėkmė", "Prisijungimas sėkmingas!")
+        messagebox.showinfo("Sėkmė", "Prisijungimas sėkmingas!!")
         username = login_gmail.split("@")[0]
         main_user = f"Sveiki, {username}"
         label.configure(text=main_user)
+        email_entry.delete(0, "end")
+        password_entry.delete(0, "end")
     else:
         safe_print("No internet")
         messagebox.showerror("Klaida", "Nėra internetinio ryšio")

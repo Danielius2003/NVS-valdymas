@@ -12,10 +12,11 @@ def import_file(textbox):
         Import.import_users(file_path)
 
         for user in Import.users:
-            print(f"user name in import frame:{user.name_code}\n")
-            textbox.insert(tk.END, f"{user.nr}: {user.name_code}\n")
+            print(f"user name in import frame:{user.name}\n")
+            textbox.insert(tk.END, f"{user.nr}: {user.name}\n")
 
 def generate_pdfs(users, export_progress_bar, label):
+    export_progress_bar["value"] = 0
     custom_error_message = ''
     generated_pdf_list = "\n"
     failed_pdf_list = "\n"
@@ -26,11 +27,11 @@ def generate_pdfs(users, export_progress_bar, label):
     for user in users:
         try:
             if is_valid(user):
-                pdf_file_path = f"{user.name_code}.pdf"
+                pdf_file_path = f"{user.name} {user.invoice_nr}.pdf"
                 print(f"pdf file path in export func:{pdf_file_path}")
                 PDF_creation.create_pdf(pdf_file_path, user)
                 index += 1
-                generated_pdf_list += f"{index}:{user.name_code}\n"
+                generated_pdf_list += f"{index}:{user.name}\n"
                 #add_to_dict(generated_pdf_list, user.name + "\n")
             else:
                 failed_pdf_list += user.name + "\n"
@@ -38,9 +39,9 @@ def generate_pdfs(users, export_progress_bar, label):
                 custom_error_message = "Klaida su kaikuriais duomenimis"
             
         except Exception as e:
-            safe_print(f"Failed to create pdf for {user.name_code}: {e}")
-            failed_pdf_list += user.name_code + "\n"
-            generated_pdf_list = generated_pdf_list.replace(user.name_code + "\n", "")
+            safe_print(f"Failed to create pdf for {user.name}: {e}")
+            failed_pdf_list += user.name + "\n"
+            generated_pdf_list = generated_pdf_list.replace(user.name + "\n", "")
             custom_error_message = "Klaida su duomenimis, peržiūrėkite juos"
         
         # Update progress bar value
@@ -62,5 +63,4 @@ def generate_pdfs(users, export_progress_bar, label):
         messagebox.showinfo("Sėkmė!", f"PDF failai sukurti sėkmingai šiems žmonėms:{generated_pdf_list}")
 
     # Reset progress bar after completion
-    export_progress_bar["value"] = 0
     #label.configure(text="Processing Complete")

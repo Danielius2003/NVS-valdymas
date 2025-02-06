@@ -16,6 +16,8 @@ def toggle_selection_checkbox_people(user_selection_listbox, checkbox_people_var
 
 def send_email_btn_pressed(subject_entry, body_textbox, user_selection_listbox, progress_bar, label, users, login_gmail, login_password):
     """Handles sending emails with PDF attachments to selected users."""
+    progress_bar["value"] = 0
+
     selected_items = user_selection_listbox.curselection()  # Get selected users in the ListBox
 
     if not selected_items:
@@ -24,6 +26,7 @@ def send_email_btn_pressed(subject_entry, body_textbox, user_selection_listbox, 
 
     bad_signin_msg = ""
     failed_to_send_ppl_msg = ""
+    no_login_msg = ""
     sent_ppl_list = "\n"
     failed_ppl_list = "\n"
 
@@ -39,22 +42,41 @@ def send_email_btn_pressed(subject_entry, body_textbox, user_selection_listbox, 
         if not user.email:
             continue  # Skip if no email
 
-        pdf_file_path = f"{user.name_code}.pdf"
+        pdf_file_path = f"{user.name} {user.invoice_nr}.pdf"
+        
         try:
             send_email(user.email, pdf_file_path, subject, body, login_gmail, login_password)
             sent_ppl_list += f"{user.nr}: {user.email}\n"
             safe_print(f"PDF file: {pdf_file_path} sent to {user.email}")
 
-        except Exception as e:
-            error_message = str(e)
-            safe_print(f"Failed to send: {pdf_file_path} to {user.email}: {error_message}")
+        except AttributeError as e:
+            # Catch missing login credentials
+            safe_print(f"Login error: {e}")
+            no_login_msg = "Prašome iš pirmo prisijungti prie gmail"
+            break
 
-            if "Username and Password not accepted" in error_message or "BadCredentials" in error_message:
-                bad_signin_msg = "Neteisingi prisijungimo duomenys. Patikrinkite gmail arba slaptažodį."
-                break
-            elif f"The recipient address <{user.email}> is not a valid RFC 5321 address" in error_message:
-                failed_ppl_list += f"{user.nr}: {user.email}\n"
-                failed_to_send_ppl_msg = "Failai nebuvo nusiųsti šiais adresais:"
+        except smtplib.SMTPAuthenticationError:
+            # Handle Gmail authentication failure
+            bad_signin_msg = "Neteisingi prisijungimo duomenys. Patikrinkite gmail arba slaptažodį."
+            break
+
+        except smtplib.SMTPException as e:
+            # Catch general SMTP errors
+            safe_print(f"SMTP error occurred: {e}")
+            failed_ppl_list += f"{user.nr}: {user.email}\n"
+            failed_to_send_ppl_msg = "Failai nebuvo nusiųsti šiais adresais:"
+
+        except FileNotFoundError:
+            # Catch missing PDF files
+            safe_print(f"Error: PDF file {pdf_file_path} not found.")
+            failed_ppl_list += f"{user.nr}: {user.email}\n"
+            failed_to_send_ppl_msg = "Failai nebuvo nusiųsti šiais adresais:"
+
+        except Exception as e:
+            # Catch unexpected errors
+            safe_print(f"Unexpected error: {e}")
+            failed_ppl_list += f"{user.nr}: {user.email}\n"
+            failed_to_send_ppl_msg = "Failai nebuvo nusiųsti šiais adresais:"
 
         # Update progress bar
         progress_bar["value"] = selected_users_index
@@ -63,14 +85,15 @@ def send_email_btn_pressed(subject_entry, body_textbox, user_selection_listbox, 
         progress_bar.update()  # Ensure UI updates properly
 
     # Show appropriate message box based on success or failure
-    if bad_signin_msg:
+    if no_login_msg:
+        messagebox.showerror("Klaida!", no_login_msg)
+    elif bad_signin_msg:
         messagebox.showerror("Klaida", bad_signin_msg)
     elif failed_to_send_ppl_msg:
         messagebox.showinfo("Nusiųsta", f"{failed_to_send_ppl_msg}\n {failed_ppl_list}\nTačiau buvo nusiųsti šiais:\n{sent_ppl_list}")
     else:
         messagebox.showinfo("Sėkmė!", f"PDF failai nusiųsti sėkmingai šiais adresais: {sent_ppl_list}")
 
-    progress_bar["value"] = 0  # Reset progress bar
 
 
 def send_email(to_email, pdf_path, subject, body, login_gmail, login_password):
@@ -105,8 +128,8 @@ def update_user_listbox(user_selection_listbox, users):
     """Updates the ListBox with the user list."""
     user_selection_listbox.delete(0, tk.END)
     for index, user in enumerate(users):
-        print(f"user name in selection:{user.name_code}\n")
-        user_selection_listbox.insert(tk.END, f"{index + 1}: {user.name_code}")
+        print(f"user name in selection:{user.name}\n")
+        user_selection_listbox.insert(tk.END, f"{index + 1}: {user.name}")
 
 def toggle_selection_checkbox_people(user_selection_listbox, checkbox_people_var):
     if checkbox_people_var.get():

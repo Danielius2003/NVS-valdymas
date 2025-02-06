@@ -40,16 +40,17 @@ def import_users(file_path):
         sheet = workbook.active  # Get the first sheet
 
         headers = {
-            "Data": None,
             "Nr": None,
-            "Vardas Pavardė asmens kodas": None,
+            "Data": None,
+            "Vardas Pavardė": None,
+            "Asmens kodas": None,
+            "Sutarties nr.": None,
             "Vieno iš tėvų vardas pavardė": None,
             "Programa": None,
             "4. mokestis": None,
             "5. mokestis": None,
             "7. mokestis": None,
             "Tiekėjo atstovas": None,
-            "Parašas": None,
             "Mokinio atstovas": None,
             "Gmail": None
         }
@@ -67,22 +68,23 @@ def import_users(file_path):
         # Check if all headers are found
         missing_headers = [key for key, value in headers.items() if value is None]
         if missing_headers:
-            messagebox.showwarning("Įspėjimas", f"Trūksta šių stulpelių: {', '.join(missing_headers)}\nGrįžtama prie pradinių duomenų pozicijų:Data, Nr, Vardas Pavardė asmens kodas, Vieno iš tėvų vardas pavardė, Programa, 4. mokestis, 5. mokestis, 7. mokestis, Tiekėjo atstovas, Parašas, Mokinio atstovas, Gmail")
+            messagebox.showwarning("Įspėjimas", f"Trūksta šių stulpelių: {', '.join(missing_headers)}\nGrįžtama prie pradinių duomenų pozicijų:Nr, Data, Vardas Pavardė, Asmens kodas, Sutarties nr., Vieno iš tėvų vardas pavardė, Programa, 4. mokestis, 5. mokestis, 7. mokestis, Tiekėjo atstovas, Mokinio atstovas, Gmail")
 
         # Default columns if headers are not found
         default_columns = {
-            "Data": 0,
-            "Nr": 1,
-            "Vardas Pavarde asmens kodas": 2,
-            "Vieno iš tėvų vardas pavardė": 3,
-            "Programa": 4,
-            "4. mokestis": 5,
-            "5. mokestis": 6,
-            "7. mokestis": 7,
-            "Tiekėjo atsotvas": 8,
-            "Parašas": 9,
-            "Mokinio atstovas": 10,
-            "Gmail": 11
+            "Nr": 0,
+            "Data": 1,
+            "Vardas Pavarde": 2,
+            "Asmens kodas": 3,
+            "Sutarties nr.": 4,
+            "Vieno iš tėvų vardas pavardė": 5,
+            "Programa": 6,
+            "4. mokestis": 7,
+            "5. mokestis": 8,
+            "7. mokestis": 9,
+            "Tiekėjo atsotvas": 10,
+            "Mokinio atstovas": 11,
+            "Gmail": 12
         }
 
         # Use default columns if headers are missing
@@ -99,12 +101,16 @@ def import_users(file_path):
                 continue
 
             # Extract data based on the found headers or default columns
-            date = (get_cell_value(row[headers["Data"]])).strftime("%Y-%m-%d")
-            safe_print(f"data is:{date}")
             nr = get_cell_value(row[headers["Nr"]])
             safe_print(f"the number is:{nr}")
-            name_code = get_cell_value(row[headers["Vardas Pavardė asmens kodas"]])
-            #safe_print(f"the name is:{name_code}")
+            date = (get_cell_value(row[headers["Data"]])).strftime("%Y-%m-%d")
+            safe_print(f"data is:{date}")
+            name = get_cell_value(row[headers["Vardas Pavardė"]])
+            safe_print(f"the name is:{name}")
+            code = get_cell_value(row[headers["Asmens kodas"]])
+            safe_print(f"code is:{code}")
+            invoice_nr = get_cell_value(row[headers["Sutarties nr."]])
+            safe_print(f"invoice nr is:{invoice_nr}")
             parents_name = get_cell_value(row[headers["Vieno iš tėvų vardas pavardė"]])
             program = get_cell_value(row[headers["Programa"]])
             price4 = get_cell_value(row[headers["4. mokestis"]])
@@ -115,20 +121,23 @@ def import_users(file_path):
             price7 = get_cell_value(row[headers["7. mokestis"]])
             price7_in_words = number_to_words(price7)
             supplier = get_cell_value(row[headers["Tiekėjo atstovas"]])
-            sign = get_cell_value(row[headers["Parašas"]])
             student_guardian = get_cell_value(row[headers["Mokinio atstovas"]])
             email = get_cell_value(row[headers["Gmail"]])
             # Create a new user object
-            user = User(date, nr, name_code, parents_name, program, price4, price4_in_words, price5, price5_in_words, price7, price7_in_words, supplier, sign, student_guardian, email)
+            user = User(nr, date, name, code, invoice_nr, parents_name, program, price4, price4_in_words, price5, price5_in_words, price7, price7_in_words, supplier, student_guardian, email)
 
             # Check for missing data and add to missing_data_users list
             missing_data_fields = []
+            if not nr:
+                missing_data_fields.append('Nr')
             if not date:
                 missing_data_fields.append('Data')
-            if not nr:
-                missing_data_fields.append('Numeris')
-            if not name_code:
-                missing_data_fields.append('Vardas Pavardė asmens kodas')
+            if not name:
+                missing_data_fields.append('Vardas Pavardė')
+            if not code:
+                missing_data_fields.append('Asmens kodas')
+            if not invoice_nr:
+                missing_data_fields.append('Sutarties nr.')
             if not parents_name:
                 missing_data_fields.append('Vieno iš tėvų vardas pavardė')
             if not program:
@@ -141,8 +150,6 @@ def import_users(file_path):
                 missing_data_fields.append('7. mokestis')
             if not supplier:
                 missing_data_fields.append('Tiekėjo atstovas')
-            if not sign:
-                missing_data_fields.append('Parašas')
             if not student_guardian:
                 missing_data_fields.append('Mokinio atsovas')
             if not email:

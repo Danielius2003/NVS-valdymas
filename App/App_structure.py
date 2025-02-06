@@ -59,6 +59,8 @@ class NVS_valdymas:
 
         self.all_menu_buttons = [self.menu_login_btn, self.menu_write_email_btn, self.menu_help_btn, self.menu_import_btn]
 
+        set_active_button(self.menu_import_btn, self.all_menu_buttons)
+
         # Main content area
         self.main_frame_content = ctk.CTkFrame(self.top, width=480, height=415)
         self.main_frame_content.place(relx=0.275, rely=0.0, relheight=1.01, relwidth=0.743)
@@ -108,9 +110,13 @@ class NVS_valdymas:
 
         self.send_email_progressbar_label = ctk.CTkLabel(self.send_email_frame, text=f"išsiųsta:0/{len(Import.users)}", width=83, height=17)
         self.send_email_progressbar_label.place(relx=0.130, rely=0.757)
-
-        self.send_email_btn = ctk.CTkButton(self.send_email_frame, text="SIŲSTI", command=lambda:send_email_btn_pressed(self.subject_entry, self.body_textbox, self.user_selection_listbox, self.send_email_progressbar, self.send_email_progressbar_label, Import.users, Controller_login_frame.login_gmail, Controller_login_frame.login_password), width=77, height=26)
-        self.send_email_btn.place(relx=0.100, rely=0.378)
+        
+        try:
+                self.send_email_btn = ctk.CTkButton(self.send_email_frame, text="SIŲSTI", command=lambda:send_email_btn_pressed(self.subject_entry, self.body_textbox, self.user_selection_listbox, self.send_email_progressbar, self.send_email_progressbar_label, Import.users, Controller_login_frame.login_gmail, Controller_login_frame.login_password), width=77, height=26)
+                self.send_email_btn.place(relx=0.100, rely=0.378)
+        except AttributeError as e:
+                print("debug", e)
+                messagebox.showerror("Neprisijungta", "Klaida! Nėra prisijungta")
 
 # Login frame
         self.login_frame = ctk.CTkFrame(self.main_frame_content, width=407, height=213)
