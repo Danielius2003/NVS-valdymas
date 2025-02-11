@@ -23,24 +23,35 @@ def set_active_button(button, all_buttons):
     button.configure(fg_color="gray")  
     active_button = button 
 
-def show_write_email_frame(import_frame, login_frame, write_email_frame, user_selection_listbox, button, all_buttons):
+def show_write_email_frame(import_frame, login_frame, write_email_frame, help_frame, user_selection_listbox, button, all_buttons):
     import_frame.place_forget()
     login_frame.place_forget()
+    help_frame.place_forget()
     write_email_frame.place(relx=0.0, rely=0.0)
     Contoller_write_email_frame.update_user_listbox(user_selection_listbox, Import.users)
 
     set_active_button(button, all_buttons)
 
-def show_login_frame(import_frame, login_frame, write_email_frame, button, all_buttons):
+def show_login_frame(import_frame, login_frame, write_email_frame, help_frame, button, all_buttons):
     import_frame.place_forget()
     write_email_frame.place_forget()
+    help_frame.place_forget()
     login_frame.place(relx=0.043, rely=0.192)
 
     set_active_button(button, all_buttons)
 
-def show_import_frame(import_frame, login_frame, write_email_frame, button, all_buttons):
+def show_import_frame(import_frame, login_frame, write_email_frame, help_frame, button, all_buttons):
     login_frame.place_forget()
     write_email_frame.place_forget()
+    help_frame.place_forget()
     import_frame.place(relx=0.022, rely=0.096)
+
+    set_active_button(button, all_buttons)
+
+def show_help_frame(import_frame, login_frame, write_email_frame, help_frame, button, all_buttons):
+    login_frame.place_forget()
+    write_email_frame.place_forget()
+    import_frame.place_forget()
+    help_frame.place(relx=0.022, rely=0.2)
 
     set_active_button(button, all_buttons)

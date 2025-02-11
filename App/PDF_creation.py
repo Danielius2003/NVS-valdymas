@@ -3,7 +3,7 @@ from fpdf import FPDF
 
 def create_pdf(pdf_file_path, user):
 
-    font_path = os.path.join(os.getcwd(), "Res\Fonts\DejaVuSans.ttf")
+    font_path = "Res\Fonts\DejaVuSans.ttf"
 
     if not os.path.exists(font_path):
         print(f"Font file not found: {font_path}")
@@ -14,10 +14,10 @@ def create_pdf(pdf_file_path, user):
     pdf.add_page()
 
     # Adding DejaVu fonts
-    font_dir = os.path.join(os.getcwd(), "")
-    pdf.add_font("DejaVu", "", os.path.join(font_dir, "Res\Fonts\DejaVuSans.ttf"))
-    pdf.add_font("DejaVu", "B", os.path.join(font_dir, "Res\Fonts\DejaVuSans-Bold.ttf"))
-    pdf.add_font("DejaVu", "I", os.path.join(font_dir, "Res\Fonts\DejaVuSans-Oblique.ttf"))
+    
+    pdf.add_font("DejaVu", "", "Res\Fonts\DejaVuSans.ttf", uni=True)
+    pdf.add_font("DejaVu", "B", "Res\Fonts\DejaVuSans-Bold.ttf", uni=True)
+    pdf.add_font("DejaVu", "I", "Res\Fonts\DejaVuSans-Oblique.ttf", uni=True)
 
     pdf.set_font("DejaVu", '', 10)
 
@@ -65,7 +65,7 @@ def create_pdf(pdf_file_path, user):
     pdf.cell(w=0, h=10, txt="(Pavyzdinė mokymo sutarties dėl neformaliojo vaikų švietimo forma)", align='C')
     pdf.ln(5)
     section_title("MOKYMO SUTARTIS DĖL NEFORMALIOJO VAIKŲ ŠVIETIMO", 14)
-    section_title(f"{user.date}NR.", 12)
+    section_title(f"{user.date} NR. {user.invoice_nr}", 12)
     section_title("Vilnius", 12)
 
     pdf.ln(5)
@@ -247,12 +247,12 @@ po vieną kiekvienai šaliai.
     # Adding the table
     table_data_student = [
         ("", "NVŠ gavėjas / Mokinys"),
-        ("Mokinio vardas, pavardė", ""),
-        ("Mokinio atstovo vardas, pavardė (jeigu taikoma)", ""),
-        ("Gyvenamosios vietos adresas ", ""),
-        ("Pašto kodas ", ""),
-        ("Telefonas ", ""),
-        ("El. paštas ", ""),
+        ("Mokinio vardas, pavardė", user.name),
+        ("Mokinio atstovo vardas, pavardė (jeigu taikoma)", user.parents_name),
+        ("Gyvenamosios vietos adresas", ""),
+        ("Pašto kodas", ""),
+        ("Telefonas", ""),
+        ("El. paštas", ""),
     ]
     add_table(table_data_student)
 
@@ -260,15 +260,15 @@ po vieną kiekvienai šaliai.
 
     pdf.set_x(10)
     table_data_CBC = [
-        ("", "NVŠ teikėjas / atstovas "),
-        ("Juridinio asmens pavadinimas arba \nNVŠ teikėjo vardas, pavardė", "VŠĮ Capital Badminton Club "),
-        ("Juridinio asmens kodas (jei taikoma) ", "301806862 "),
-        ("Adresas ", "Kaštonų 5-12, Vilnius "),
-        ("Pašto kodas", "LT-01107 "),
-        ("Telefonas ", "869960684 "),
-        ("El. paštas ", "Cbc.vilnius@gmail.com"),
-        ("Banko rekvizitai ", ""),
-        ("Atstovo vardas, pavardė (jeigu taikoma) ", ""),
+        ("", "NVŠ teikėjas / atstovas"),
+        ("Juridinio asmens pavadinimas arba NVŠ teikėjo vardas, pavardė", "VŠĮ Capital Badminton Club"),
+        ("Juridinio asmens kodas (jei taikoma) ", "301806862"),
+        ("Adresas", "Kaštonų 5-12, Vilnius"),
+        ("Pašto kodas", "LT-01107"),
+        ("Telefonas", "869960684"),
+        ("El. paštas", "Cbc.vilnius@gmail.com"),
+        ("Banko rekvizitai", ""),
+        ("Atstovo vardas, pavardė (jeigu taikoma)", ""),
     ]
 
     add_table(table_data_CBC)
@@ -284,30 +284,34 @@ po vieną kiekvienai šaliai.
     pdf.ln(5)
     pdf.cell(95, 5, "Mokinys arba mokinio atstovas", 0, 0, 'L')  # Left-aligned
     pdf.cell(95, 5, "NVŠ teikėjas arba jo atstovas", 0, 1, 'R')  # Right-aligned
+    pdf.ln(5)
     pdf.cell(95, 5, "__________________________________", 0, 0, 'L')  # Left-aligned
-    pdf.cell(95, 5, "__________________________________", 0, 1, 'R')  # Right-aligned
+    pdf.cell(95, 5, "Klubo prezidentė, Aurelija Pakšytė", 0, 1, 'R')  # Right-aligned
 
     # Multi-cell text for both left and right alignment
     pdf.set_font("DejaVu", 'I', 8)
     y_position = pdf.get_y()
     pdf.set_x(10)  # Left-aligned text
-    pdf.multi_cell(95, 5, "(vieno iš tėvų / globėjų vardas, pavardė, kai \nsutartį pasirašo tėvas / globėjas arba mokinio \nvardas, pavardė, kai sutartį pasirašo mokinys \nnuo 14 m. ) ", ln=0, align='L')
+    pdf.multi_cell(95, 5, "(vieno iš tėvų / globėjų vardas, pavardė, kai \nsutartį pasirašo tėvas / globėjas arba mokinio \nvardas, pavardė, kai sutartį pasirašo mokinys \nnuo 14 m. ) ", align='L')
     pdf.set_y(y_position)
     pdf.set_x(105)  # Right-aligned text (starting from X = 105, adjust as needed)
-    pdf.multi_cell(95, 5, "(NVŠ teikėjo pavadinimas, atstovo pareigos, \nvardas, pavardė) ", ln=1, align='R')
+    pdf.multi_cell(95, 5, "(NVŠ teikėjo pavadinimas, atstovo pareigos, \nvardas, pavardė) ", align='R')
     pdf.ln(10)
     # Reset font for normal text and signature area
     pdf.set_font("DejaVu", '', 10)
 
     pdf.ln(5)
     pdf.cell(95, 5, "__________________________________", 0, 0, 'L')  # Left-aligned
-    pdf.image("Res\Pics\parasas auros.png", x=105)
+    pdf.image("Res\Pics\parasas auros.png", x=155, w=30, h=20)
     #pdf.cell(95, 5, "__________________________________", 0, 1, 'R')  # Right-aligned
     pdf.set_font("DejaVu", 'I', 8)
-    pdf.cell(95, 5, "(parašas)", ln=0, align='L')  # Left-aligned
-    pdf.cell(95, 5, "(parašas)", ln=1, align='R')  # Right-aligned
+    pdf.set_x(10)
+    pdf.cell(95, 5, "(parašas)", 0, 1, align='L')  # Left-aligned
+    pdf.set_x(100)
+    pdf.cell(95, 5, "(parašas)", 0, 1, align='R')  # Right-aligned
     
     pdf.set_font("DejaVu", '', 10)
+    pdf.set_x(10)
     pdf.ln(10)
     section_body("Jeigu sutartį pasirašė mokinys nuo 14 iki 18 metų")
     pdf.ln(5)

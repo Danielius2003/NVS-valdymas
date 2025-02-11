@@ -6,6 +6,7 @@ from Contollers.Contoller_write_email_frame import *
 from Contollers.Controller_import_frame import *
 from Contollers import Controller_login_frame
 from tkinter import ttk
+from Contollers.Controller_help_frame import *
 
 import Import
 
@@ -40,21 +41,19 @@ class NVS_valdymas:
         self.menu_frame.place(relx=0.01, rely=0.223)
 
 # Menu buttons
-        self.menu_login_btn = ctk.CTkButton(self.menu_frame, text="PRISIJUNGIMAS", command=lambda:show_login_frame(self.import_frame, self.login_frame, self.write_email_frame, self.menu_login_btn, self.all_menu_buttons), width=157, height=50)
+        self.menu_login_btn = ctk.CTkButton(self.menu_frame, text="PRISIJUNGIMAS", command=lambda:show_login_frame(self.import_frame, self.login_frame, self.write_email_frame, self.help_frame, self.menu_login_btn, self.all_menu_buttons), width=157, height=50)
         self.menu_login_btn.place(relx=0.05, rely=0.230)
 
-        self.menu_write_email_btn = ctk.CTkButton(self.menu_frame, text="RAŠYTI LAIŠKĄ", command=lambda:show_write_email_frame(self.import_frame, self.login_frame, self.write_email_frame, self.user_selection_listbox, self.menu_write_email_btn, self.all_menu_buttons), width=157, height=50)
+        self.menu_write_email_btn = ctk.CTkButton(self.menu_frame, text="RAŠYTI LAIŠKĄ", command=lambda:show_write_email_frame(self.import_frame, self.login_frame, self.write_email_frame, self.help_frame, self.user_selection_listbox, self.menu_write_email_btn, self.all_menu_buttons), width=157, height=50)
         self.menu_write_email_btn.place(relx=0.05, rely=0.405)
 
-        self.menu_help_btn = ctk.CTkButton(self.menu_frame, text="PAGALBA", command=None, width=157, height=50)
+        self.menu_help_btn = ctk.CTkButton(self.menu_frame, text="PAGALBA", command=lambda:show_help_frame(self.import_frame, self.login_frame, self.write_email_frame, self.help_frame, self.menu_help_btn, self.all_menu_buttons), width=157, height=50)
         self.menu_help_btn.place(relx=0.05, rely=0.585)
 
         self.menu_night_mode_checkbtn = ctk.CTkCheckBox(self.menu_frame, text="NAKTINIS RĖŽIMAS", command=None)
         self.menu_night_mode_checkbtn.place(relx=0.063, rely=0.750, relheight=0.184, relwidth=0.975)
 
-        self.menu_import_btn = ctk.CTkButton(self.menu_frame, text="IMPORTUOTI", command=lambda:show_import_frame(self.import_frame, self.login_frame, self.write_email_frame, self.menu_import_btn, self.all_menu_buttons), width=157, height=50)
-        for user in Import.users:
-            print(f"users from menu:{user.name_code}")
+        self.menu_import_btn = ctk.CTkButton(self.menu_frame, text="IMPORTUOTI", command=lambda:show_import_frame(self.import_frame, self.login_frame, self.write_email_frame, self.help_frame, self.menu_import_btn, self.all_menu_buttons), width=157, height=50)
         self.menu_import_btn.place(relx=0.05, rely=0.05)
 
         self.all_menu_buttons = [self.menu_login_btn, self.menu_write_email_btn, self.menu_help_btn, self.menu_import_btn]
@@ -67,7 +66,6 @@ class NVS_valdymas:
 
 # Write email frame
         self.write_email_frame = ctk.CTkFrame(self.main_frame_content, width=426, height=411)
-        self.write_email_frame.place(relx=0.0, rely=0.0)
 
         # Body frame within write_email_frame
         self.body_frame = ctk.CTkFrame(self.write_email_frame, width=410, height=133)
@@ -95,7 +93,6 @@ class NVS_valdymas:
 
         self.user_selection_listbox = tk.Listbox(self.send_email_frame, selectmode=tk.MULTIPLE, width=25, height=10)
         self.user_selection_listbox.place(relx=0.505, rely=0.162, relheight=0.768, relwidth=0.456)
-        #update_user_listbox(self.user_selection_listbox)
 
         self.user_selection_label = ctk.CTkLabel(self.send_email_frame, text="PASIRINKITE KAM SIŲSTI:", width=144, height=21)
         self.user_selection_label.place(relx=0.5, rely=0.05)
@@ -111,27 +108,20 @@ class NVS_valdymas:
         self.send_email_progressbar_label = ctk.CTkLabel(self.send_email_frame, text=f"išsiųsta:0/{len(Import.users)}", width=83, height=17)
         self.send_email_progressbar_label.place(relx=0.130, rely=0.757)
         
-        try:
-                self.send_email_btn = ctk.CTkButton(self.send_email_frame, text="SIŲSTI", command=lambda:send_email_btn_pressed(self.subject_entry, self.body_textbox, self.user_selection_listbox, self.send_email_progressbar, self.send_email_progressbar_label, Import.users, Controller_login_frame.login_gmail, Controller_login_frame.login_password), width=77, height=26)
-                self.send_email_btn.place(relx=0.100, rely=0.378)
-        except AttributeError as e:
-                print("debug", e)
-                messagebox.showerror("Neprisijungta", "Klaida! Nėra prisijungta")
+        self.send_email_btn = ctk.CTkButton(self.send_email_frame, text="SIŲSTI", command=lambda:send_email_btn_pressed(self.subject_entry, self.body_textbox, self.user_selection_listbox, self.send_email_progressbar, self.send_email_progressbar_label, Import.users, Controller_login_frame.login_gmail, Controller_login_frame.login_password), width=77, height=26)
+        self.send_email_btn.place(relx=0.100, rely=0.378)
 
 # Login frame
         self.login_frame = ctk.CTkFrame(self.main_frame_content, width=407, height=213)
-        self.login_frame.place(relx=0.043, rely=0.192)
 
         self.login_label = ctk.CTkLabel(self.login_frame, text="PRISIJUNGIMAS", width=144, height=21, font=("Roboto", 24))
         self.login_label.place(relx=0.305, rely=0.093)
 
         self.gmail_entry = ctk.CTkEntry(self.login_frame, width=300, height=20)
         self.gmail_entry.place(relx=0.150, rely=0.279)
-        self.gmail_entry.insert(0, "bdanielius2003@gmail.com")
 
         self.password_entry = ctk.CTkEntry(self.login_frame, width=200, height=20, show="*")
         self.password_entry.place(relx=0.265, rely=0.465)
-        self.password_entry.insert(0, "nhfzdqruubwucchj")
 
         self.login_btn = ctk.CTkButton(self.login_frame, text="PRISIJUNGTI", command=lambda:Controller_login_frame.login_user(self.password_entry, self.gmail_entry, self.username_label), width=85, height=26)
         self.login_btn.place(relx=0.371, rely=0.651)
@@ -161,7 +151,20 @@ class NVS_valdymas:
         self.import_btn = ctk.CTkButton(self.inside_import_frame, text="IMPORTUOTI", command=lambda: import_file(self.imported_users_textbox), width=87, height=26)
         self.import_btn.place(relx=0.096, rely=0.471)
 
-        # Hide all frames initially except for import_frame
-        self.write_email_frame.place_forget()
-        self.login_frame.place_forget()
+#help frame
+        self.help_frame= ctk.CTkFrame(self.main_frame_content, width=457, height=150)
 
+        self.excel_example_label = ctk.CTkLabel(self.help_frame, text="SUKURTI EXCEL FAILO TRAFARETĄ:", width=141, height=21)
+        self.excel_example_label.place(relx=0.024, rely=0.1)
+
+        self.excel_example_entry = ctk.CTkEntry(self.help_frame, placeholder_text="failo vardas", width=141, height=21)
+        self.excel_example_entry.place(relx=0.024, rely=0.3)
+
+        self.xlsx_label = ctk.CTkLabel(self.help_frame, text=".xlsx")
+        self.xlsx_label.place(relx=0.34, rely=0.3)
+
+        self.excel_example_btn = ctk.CTkButton(self.help_frame, text="KURTI", command=lambda: generate_excel_example(self.excel_example_entry.get()), width=87, height=26)
+        self.excel_example_btn.place(relx=0.110, rely=0.5)
+
+        self.help_label = ctk. CTkLabel(self.help_frame, text="Jeigu kyla klausimų, kreipkitės į:\nbdanielius2003@gmail.com", width=141, height=21)
+        self.help_label.place(relx=0.024, rely=0.7)
