@@ -1,3 +1,4 @@
+import customtkinter as ctk
 from Contollers import Contoller_write_email_frame
 import Import
 
@@ -36,7 +37,7 @@ def show_login_frame(import_frame, login_frame, write_email_frame, help_frame, b
     import_frame.place_forget()
     write_email_frame.place_forget()
     help_frame.place_forget()
-    login_frame.place(relx=0.043, rely=0.192)
+    login_frame.place(relx=0.02, rely=0.192)
 
     set_active_button(button, all_buttons)
 
@@ -52,6 +53,14 @@ def show_help_frame(import_frame, login_frame, write_email_frame, help_frame, bu
     login_frame.place_forget()
     write_email_frame.place_forget()
     import_frame.place_forget()
-    help_frame.place(relx=0.022, rely=0.2)
+    help_frame.place(relx=0.022, rely=0.0)
 
     set_active_button(button, all_buttons)
+
+def night_mode_pressed(night_mode_var):
+    if night_mode_var.get() == 1:
+        ctk.set_appearance_mode("Dark") 
+        print("Dark mode enabled")
+    else:
+        ctk.set_appearance_mode("Light")
+        print("Dark mode disabled")

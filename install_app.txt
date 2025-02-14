@@ -1,1 +1,1 @@
-pyinstaller --onefile --hidden-import=openpyxl --hidden-import=customtkinter --hidden-import=num2words --hidden-import=pandas --hidden-import=fuzzywuzzy --hidden-import=openpyxl.cell._writer --hidden-import=openpyxl.cell Main.py
+pyinstaller --onedir --hidden-import=openpyxl --hidden-import=customtkinter --hidden-import=num2words --hidden-import=fuzzywuzzy --hidden-import=openpyxl.cell._writer --hidden-import=openpyxl.cell Main.py

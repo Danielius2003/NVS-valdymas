@@ -50,8 +50,6 @@ def import_users(file_path):
             "4. mokestis": None,
             "5. mokestis": None,
             "7. mokestis": None,
-            "Tiekėjo atstovas": None,
-            "Mokinio atstovas": None,
             "Gmail": None
         }
 
@@ -68,7 +66,7 @@ def import_users(file_path):
         # Check if all headers are found
         missing_headers = [key for key, value in headers.items() if value is None]
         if missing_headers:
-            messagebox.showwarning("Įspėjimas", f"Trūksta šių stulpelių: {', '.join(missing_headers)}\nGrįžtama prie pradinių duomenų pozicijų:Nr, Data, Vardas Pavardė, Asmens kodas, Sutarties nr., Vieno iš tėvų vardas pavardė, Programa, 4. mokestis, 5. mokestis, 7. mokestis, Tiekėjo atstovas, Mokinio atstovas, Gmail")
+            messagebox.showwarning("Įspėjimas", f"Trūksta šių stulpelių: {', '.join(missing_headers)}\nGrįžtama prie pradinių duomenų pozicijų:Nr, Data, Vardas Pavardė, Asmens kodas, Sutarties nr., Vieno iš tėvų vardas pavardė, Programa, 4. mokestis, 5. mokestis, 7. mokestis, Gmail")
 
         # Default columns if headers are not found
         default_columns = {
@@ -82,9 +80,7 @@ def import_users(file_path):
             "4. mokestis": 7,
             "5. mokestis": 8,
             "7. mokestis": 9,
-            "Tiekėjo atsotvas": 10,
-            "Mokinio atstovas": 11,
-            "Gmail": 12
+            "Gmail": 10
         }
 
         # Use default columns if headers are missing
@@ -120,11 +116,9 @@ def import_users(file_path):
             price5_in_words = number_to_words(price5)
             price7 = get_cell_value(row[headers["7. mokestis"]])
             price7_in_words = number_to_words(price7)
-            supplier = get_cell_value(row[headers["Tiekėjo atstovas"]])
-            student_guardian = get_cell_value(row[headers["Mokinio atstovas"]])
             email = get_cell_value(row[headers["Gmail"]])
             # Create a new user object
-            user = User(nr, date, name, code, invoice_nr, parents_name, program, price4, price4_in_words, price5, price5_in_words, price7, price7_in_words, supplier, student_guardian, email)
+            user = User(nr, date, name, code, invoice_nr, parents_name, program, price4, price4_in_words, price5, price5_in_words, price7, price7_in_words, email)
 
             # Check for missing data and add to missing_data_users list
             missing_data_fields = []
@@ -148,10 +142,6 @@ def import_users(file_path):
                 missing_data_fields.append('5. mokestis')
             if not price7:
                 missing_data_fields.append('7. mokestis')
-            if not supplier:
-                missing_data_fields.append('Tiekėjo atstovas')
-            if not student_guardian:
-                missing_data_fields.append('Mokinio atsovas')
             if not email:
                 missing_data_fields.append('Gmail')
 

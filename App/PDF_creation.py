@@ -285,7 +285,7 @@ po vieną kiekvienai šaliai.
     pdf.cell(95, 5, "Mokinys arba mokinio atstovas", 0, 0, 'L')  # Left-aligned
     pdf.cell(95, 5, "NVŠ teikėjas arba jo atstovas", 0, 1, 'R')  # Right-aligned
     pdf.ln(5)
-    pdf.cell(95, 5, "__________________________________", 0, 0, 'L')  # Left-aligned
+    pdf.cell(95, 5, user.parents_name, 0, 0, 'L')  # Left-aligned
     pdf.cell(95, 5, "Klubo prezidentė, Aurelija Pakšytė", 0, 1, 'R')  # Right-aligned
 
     # Multi-cell text for both left and right alignment

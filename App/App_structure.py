@@ -1,3 +1,6 @@
+#Made by Danielius Beržanskis
+#Version 1.0
+#2025-02-14
 import ctypes
 import customtkinter as ctk
 import tkinter as tk
@@ -7,9 +10,9 @@ from Contollers.Controller_import_frame import *
 from Contollers import Controller_login_frame
 from tkinter import ttk
 from Contollers.Controller_help_frame import *
+import Common
 
 import Import
-
 
 ctypes.windll.shcore.SetProcessDpiAwareness(1)
 
@@ -41,6 +44,9 @@ class NVS_valdymas:
         self.menu_frame.place(relx=0.01, rely=0.223)
 
 # Menu buttons
+        self.menu_import_btn = ctk.CTkButton(self.menu_frame, text="IMPORTUOTI", command=lambda:show_import_frame(self.import_frame, self.login_frame, self.write_email_frame, self.help_frame, self.menu_import_btn, self.all_menu_buttons), width=157, height=50)
+        self.menu_import_btn.place(relx=0.05, rely=0.05)
+
         self.menu_login_btn = ctk.CTkButton(self.menu_frame, text="PRISIJUNGIMAS", command=lambda:show_login_frame(self.import_frame, self.login_frame, self.write_email_frame, self.help_frame, self.menu_login_btn, self.all_menu_buttons), width=157, height=50)
         self.menu_login_btn.place(relx=0.05, rely=0.230)
 
@@ -50,22 +56,27 @@ class NVS_valdymas:
         self.menu_help_btn = ctk.CTkButton(self.menu_frame, text="PAGALBA", command=lambda:show_help_frame(self.import_frame, self.login_frame, self.write_email_frame, self.help_frame, self.menu_help_btn, self.all_menu_buttons), width=157, height=50)
         self.menu_help_btn.place(relx=0.05, rely=0.585)
 
-        self.menu_night_mode_checkbtn = ctk.CTkCheckBox(self.menu_frame, text="NAKTINIS RĖŽIMAS", command=None)
+        self.night_mode_var = ctk.IntVar(value=1)
+        self.menu_night_mode_checkbtn = ctk.CTkCheckBox(self.menu_frame, text="NAKTINIS RĖŽIMAS", variable=self.night_mode_var, command=lambda:night_mode_pressed(self.night_mode_var))
         self.menu_night_mode_checkbtn.place(relx=0.063, rely=0.750, relheight=0.184, relwidth=0.975)
 
-        self.menu_import_btn = ctk.CTkButton(self.menu_frame, text="IMPORTUOTI", command=lambda:show_import_frame(self.import_frame, self.login_frame, self.write_email_frame, self.help_frame, self.menu_import_btn, self.all_menu_buttons), width=157, height=50)
-        self.menu_import_btn.place(relx=0.05, rely=0.05)
+        self.version = ctk.CTkLabel(self.menu_frame, text = "Versija: 1.0", font = ("Roboto", 8))
+        self.version.place(relx=0.05, rely=0.88)
+
+        self.version = ctk.CTkLabel(self.menu_frame, text = "Kūrėjas: Danielius Beržanskis", font = ("Roboto", 8))
+        self.version.place(relx=0.05, rely=0.94)
+
 
         self.all_menu_buttons = [self.menu_login_btn, self.menu_write_email_btn, self.menu_help_btn, self.menu_import_btn]
 
         set_active_button(self.menu_import_btn, self.all_menu_buttons)
 
         # Main content area
-        self.main_frame_content = ctk.CTkFrame(self.top, width=480, height=415)
-        self.main_frame_content.place(relx=0.275, rely=0.0, relheight=1.01, relwidth=0.743)
+        self.main_frame_content = ctk.CTkFrame(self.top)
+        self.main_frame_content.place(relx=0.275, rely=-0.01, relheight=1.5, relwidth=1.5)
 
 # Write email frame
-        self.write_email_frame = ctk.CTkFrame(self.main_frame_content, width=426, height=411)
+        self.write_email_frame = ctk.CTkFrame(self.main_frame_content, width=426, height=420)
 
         # Body frame within write_email_frame
         self.body_frame = ctk.CTkFrame(self.write_email_frame, width=410, height=133)
@@ -124,7 +135,7 @@ class NVS_valdymas:
         self.password_entry.place(relx=0.265, rely=0.465)
 
         self.login_btn = ctk.CTkButton(self.login_frame, text="PRISIJUNGTI", command=lambda:Controller_login_frame.login_user(self.password_entry, self.gmail_entry, self.username_label), width=85, height=26)
-        self.login_btn.place(relx=0.371, rely=0.651)
+        self.login_btn.place(relx=0.390, rely=0.651)
 
 # Import frame
         self.import_frame = ctk.CTkFrame(self.main_frame_content, width=457, height=301)
@@ -152,19 +163,54 @@ class NVS_valdymas:
         self.import_btn.place(relx=0.096, rely=0.471)
 
 #help frame
-        self.help_frame= ctk.CTkFrame(self.main_frame_content, width=457, height=150)
+        self.help_frame= ctk.CTkFrame(self.main_frame_content, width=457, height=400)
 
         self.excel_example_label = ctk.CTkLabel(self.help_frame, text="SUKURTI EXCEL FAILO TRAFARETĄ:", width=141, height=21)
         self.excel_example_label.place(relx=0.024, rely=0.1)
 
         self.excel_example_entry = ctk.CTkEntry(self.help_frame, placeholder_text="failo vardas", width=141, height=21)
-        self.excel_example_entry.place(relx=0.024, rely=0.3)
+        self.excel_example_entry.place(relx=0.024, rely=0.2)
 
         self.xlsx_label = ctk.CTkLabel(self.help_frame, text=".xlsx")
-        self.xlsx_label.place(relx=0.34, rely=0.3)
+        self.xlsx_label.place(relx=0.34, rely=0.2)
 
         self.excel_example_btn = ctk.CTkButton(self.help_frame, text="KURTI", command=lambda: generate_excel_example(self.excel_example_entry.get()), width=87, height=26)
-        self.excel_example_btn.place(relx=0.110, rely=0.5)
+        self.excel_example_btn.place(relx=0.110, rely=0.3)
 
-        self.help_label = ctk. CTkLabel(self.help_frame, text="Jeigu kyla klausimų, kreipkitės į:\nbdanielius2003@gmail.com", width=141, height=21)
-        self.help_label.place(relx=0.024, rely=0.7)
+
+
+
+        self.password_create_label = ctk.CTkLabel(
+                self.help_frame,
+                text="SLAPTAŽODŽIO KŪRIMAS:\n"
+                        "1. Įjungti 2 faktorių autentifikaciją savo Gmail paskyroje\n"
+                        "2. Eiti į:",
+                anchor="w",
+                justify="left"
+                )
+        self.password_create_label.place(relx=0.024, rely=0.4)
+
+        # Clickable link label
+        link_label = ctk.CTkLabel(
+        self.help_frame,
+        text="https://support.google.com/accounts/answer/185833?hl=en",
+        text_color = "light blue",
+        cursor="hand2"
+        )
+        link_label.place(relx=0.03, rely=0.52)  # Adjust position to align with the text
+        link_label.bind("<Button-1>", lambda event:Common.open_link("https://support.google.com/accounts/answer/185833?hl=en"))
+
+        # Remaining instructions
+        self.remaining_text = ctk.CTkLabel(
+        self.help_frame,
+        text="nusileisti žemyn ir paspausti: press Create and manage your app passwords\n"
+                "3. Prisijungti į norimą Gmail paskyrą\n"
+                "4. Sugeneruoti slaptažodį, kur nors išsaugoti jį ir įrašyti, kai naudositės\n"
+                "   programėle PRISIJUNGIMAS skiltyje",
+        anchor="w",
+        justify="left"
+        )
+        self.remaining_text.place(relx=0.024, rely=0.6)
+
+        self.help_label = ctk.CTkLabel(self.help_frame, text="Jeigu kyla klausimų, kreipkitės į:\nbdanielius2003@gmail.com", width=141, height=21)
+        self.help_label.place(relx=0.024, rely=0.8)
