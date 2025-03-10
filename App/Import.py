@@ -27,7 +27,7 @@ def number_to_words(number):
         return euros_words
 
 def get_cell_value(cell):
-    return cell.value
+    return cell.value if cell.value is not None else ""
 
 def import_users(file_path):
     counter = 0
@@ -168,4 +168,3 @@ def import_users(file_path):
                    f"Sign: {user.sign}, student guardian: {user.student_guardian}, gmail: {user.email}"
                 )  '''
         
-#import_users("C:/Users/bdani/NVS-valdymas/NVS DUOMENYS.xlsx")

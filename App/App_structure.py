@@ -2,6 +2,7 @@
 #Version 1.0
 #2025-02-14
 import ctypes
+import locale
 import customtkinter as ctk
 import tkinter as tk
 from Contollers.Controller_NVS import *
@@ -15,6 +16,7 @@ import Common
 import Import
 
 ctypes.windll.shcore.SetProcessDpiAwareness(1)
+#locale.setlocale(locale.LC_ALL, 'lt_LT.UTF-8')
 
 class NVS_valdymas:
     def __init__(self, top):
@@ -22,9 +24,9 @@ class NVS_valdymas:
         ctk.set_default_color_theme("blue")
         super().__init__()
         self.top = top
-        top.geometry("805x505+468+138")
+        top.geometry("700x400")
         top.minsize(120, 1)
-        top.maxsize(1540, 845)
+        top.maxsize(1540, 600)
         top.resizable(1,  1)
         top.title("NVS valdymas")
 
@@ -176,9 +178,6 @@ class NVS_valdymas:
 
         self.excel_example_btn = ctk.CTkButton(self.help_frame, text="KURTI", command=lambda: generate_excel_example(self.excel_example_entry.get()), width=87, height=26)
         self.excel_example_btn.place(relx=0.110, rely=0.3)
-
-
-
 
         self.password_create_label = ctk.CTkLabel(
                 self.help_frame,
