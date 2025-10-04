@@ -1,0 +1,15 @@
+Leidzia paziuret passworda - 30min +++++++++++++++++
+Kai pazymi visus zmones parodo kiek pazymejai 15min +++++++++++++++++++++++++++ (1h)
+Data turetu buti stringas 15min +++++++++++++++++++++++++++++++
+Prisijungimo irasymuose, pazymeti kur gmail kur password 5min ++++++++++++++++++
+Padaryti pasirinkima tarp nvs, sasakitu ar sutarties 30min ++++++++++++++++++++++++++++++++++
+Ideti saskaitu app i nvs 2h ++++++++++++++++++++++++++++++++
+Padaryti excelio pavizdi saskaitoms ir sutartims 30min
+Patobulinti logika saskaitu excelio surinkimo 30min ++++++++++++++++++++++++++++++++++
+Sukurti logika sutarciu excelio surinkimo 1h ++++++++++++++++++++++++++++++++++++++++++++++++
+Sukurti logika pdf sutarciu kurimo 2h +++++++++++++++
+
+
+
+
+Paklaust Ramuno ar reikia datos???? ir kur?????

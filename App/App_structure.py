@@ -9,10 +9,10 @@ from Contollers.Controller_NVS import *
 from Contollers.Contoller_write_email_frame import *
 from Contollers.Controller_import_frame import *
 from Contollers import Controller_login_frame
+#from Contollers.Controller_login_frame import login_gmail, login_password
 from tkinter import ttk
 from Contollers.Controller_help_frame import *
 import Common
-
 import Import
 
 ctypes.windll.shcore.SetProcessDpiAwareness(1)
@@ -30,7 +30,7 @@ class NVS_valdymas:
         top.resizable(1,  1)
         top.title("NVS valdymas")
 
-        # Create a main frame to hold everything
+# main frame to hold everything
         self.main_frame = ctk.CTkFrame(self.top, width=460, height=420)
         self.main_frame.place(relx=0.0, rely=0.0, relheight=1.01, relwidth=0.743)
 
@@ -62,7 +62,7 @@ class NVS_valdymas:
         self.menu_night_mode_checkbtn = ctk.CTkCheckBox(self.menu_frame, text="NAKTINIS RĖŽIMAS", variable=self.night_mode_var, command=lambda:night_mode_pressed(self.night_mode_var))
         self.menu_night_mode_checkbtn.place(relx=0.063, rely=0.750, relheight=0.184, relwidth=0.975)
 
-        self.version = ctk.CTkLabel(self.menu_frame, text = "Versija: 1.0", font = ("Roboto", 8))
+        self.version = ctk.CTkLabel(self.menu_frame, text = "Versija: 1.1", font = ("Roboto", 8))
         self.version.place(relx=0.05, rely=0.88)
 
         self.version = ctk.CTkLabel(self.menu_frame, text = "Kūrėjas: Danielius Beržanskis", font = ("Roboto", 8))
@@ -73,10 +73,40 @@ class NVS_valdymas:
 
         set_active_button(self.menu_import_btn, self.all_menu_buttons)
 
-        # Main content area
+# Main content area
         self.main_frame_content = ctk.CTkFrame(self.top)
         self.main_frame_content.place(relx=0.275, rely=-0.01, relheight=1.5, relwidth=1.5)
 
+        self.user_choice_option_menu = ctk.CTkOptionMenu(self.main_frame_content, values=["Sąskaitos", "NVŠ", "Sutartys vaikui", "Sutartys suaugusiems"])
+        self.user_choice_option_menu.place(relx=0.022, rely=0.025)
+
+        self.user_choice_label = ctk.CTkLabel(self.main_frame_content, text="Pasirinkite norimą PDF formatą")
+        self.user_choice_label.place(relx=0.16, rely=0.025)
+
+# Import frame
+        self.import_frame = ctk.CTkFrame(self.main_frame_content, width=457, height=301)
+        self.import_frame.place(relx=0.022, rely=0.096)
+
+        self.generate_pdf_progressbar = ttk.Progressbar(self.import_frame, orient="horizontal", length=230, mode="determinate")
+        self.generate_pdf_progressbar.place(relx=0.450, rely=0.754)
+
+        self.generate_pdf_label = ctk.CTkLabel(self.import_frame, text=f"sugeneruota:0/{len(Import.users)}", width=114, height=21)
+        self.generate_pdf_label.place(relx=0.556, rely=0.852)
+
+        self.generate_pdf_btn = ctk.CTkButton(self.import_frame, text="GENERUOTI PDF", command=lambda:generate_pdfs(Import.users, self.generate_pdf_progressbar, self.generate_pdf_label, self.user_choice_option_menu), width=97, height=26)
+        self.generate_pdf_btn.place(relx=0.046, rely=0.754)
+
+        self.inside_import_frame = ctk.CTkFrame(self.import_frame, width=440, height=188)
+        self.inside_import_frame.place(relx=0.023, rely=0.033)
+
+        self.imported_users_textbox = tk.Listbox(self.inside_import_frame, width=25, height=10)
+        self.imported_users_textbox.place(relx=0.376, rely=0.052, relheight=0.88, relwidth=0.573)
+
+        self.import_label = ctk.CTkLabel(self.inside_import_frame, text="PASIRINKITE EXCEL FAILĄ:", width=141, height=21)
+        self.import_label.place(relx=0.024, rely=0.204)
+
+        self.import_btn = ctk.CTkButton(self.inside_import_frame, text="IMPORTUOTI", command=lambda: import_file(self.imported_users_textbox, self.user_choice_option_menu), width=87, height=26)
+        self.import_btn.place(relx=0.096, rely=0.471)
 # Write email frame
         self.write_email_frame = ctk.CTkFrame(self.main_frame_content, width=426, height=420)
 
@@ -106,13 +136,14 @@ class NVS_valdymas:
 
         self.user_selection_listbox = tk.Listbox(self.send_email_frame, selectmode=tk.MULTIPLE, width=25, height=10)
         self.user_selection_listbox.place(relx=0.505, rely=0.162, relheight=0.768, relwidth=0.456)
+        
 
         self.user_selection_label = ctk.CTkLabel(self.send_email_frame, text="PASIRINKITE KAM SIŲSTI:", width=144, height=21)
         self.user_selection_label.place(relx=0.5, rely=0.05)
 
         checkbox_people_var = tk.BooleanVar()
         self.checkbox_people = ctk.CTkCheckBox(self.send_email_frame, text="PAŽYMĖTI VISUS ŽMONES", variable=checkbox_people_var, 
-                                            command=lambda: toggle_selection_checkbox_people(self.user_selection_listbox, checkbox_people_var), font=("Roboto", 10))
+                                            command=lambda: toggle_selection_checkbox_people(self.user_selection_listbox, checkbox_people_var, self.send_email_progressbar_label), font=("Roboto", 10))
         self.checkbox_people.place(relx=0.024, rely=0.216, relheight=0.135, relwidth=0.402)
 
         self.send_email_progressbar = ttk.Progressbar(self.send_email_frame, orient="horizontal", length=175, mode="determinate")
@@ -120,8 +151,11 @@ class NVS_valdymas:
 
         self.send_email_progressbar_label = ctk.CTkLabel(self.send_email_frame, text=f"išsiųsta:0/{len(Import.users)}", width=83, height=17)
         self.send_email_progressbar_label.place(relx=0.130, rely=0.757)
-        
-        self.send_email_btn = ctk.CTkButton(self.send_email_frame, text="SIŲSTI", command=lambda:send_email_btn_pressed(self.subject_entry, self.body_textbox, self.user_selection_listbox, self.send_email_progressbar, self.send_email_progressbar_label, Import.users, Controller_login_frame.login_gmail, Controller_login_frame.login_password), width=77, height=26)
+
+        self.user_selection_listbox.bind("<<ListboxSelect>>",
+                                lambda e: update_selection_count(self.user_selection_listbox, self.send_email_progressbar_label))
+
+        self.send_email_btn = ctk.CTkButton(self.send_email_frame, text="SIŲSTI", command=lambda:send_email_btn_pressed(self.subject_entry, self.body_textbox, self.user_selection_listbox, self.send_email_progressbar, self.send_email_progressbar_label, Import.users, Controller_login_frame.login_gmail, Controller_login_frame.login_password, self.user_choice_option_menu), width=77, height=26)
         self.send_email_btn.place(relx=0.100, rely=0.378)
 
 # Login frame
@@ -130,39 +164,21 @@ class NVS_valdymas:
         self.login_label = ctk.CTkLabel(self.login_frame, text="PRISIJUNGIMAS", width=144, height=21, font=("Roboto", 24))
         self.login_label.place(relx=0.305, rely=0.093)
 
-        self.gmail_entry = ctk.CTkEntry(self.login_frame, width=300, height=20)
+        self.gmail_entry = ctk.CTkEntry(self.login_frame, width=300, height=20, placeholder_text="Elektroninis paštas")
         self.gmail_entry.place(relx=0.150, rely=0.279)
 
-        self.password_entry = ctk.CTkEntry(self.login_frame, width=200, height=20, show="*")
+        self.password_entry = ctk.CTkEntry(self.login_frame, width=200, height=20, show="*", placeholder_text="Slaptažodis")
         self.password_entry.place(relx=0.265, rely=0.465)
+
+        show_password_var = tk.BooleanVar()
+        self.show_password_checkbox = ctk.CTkCheckBox(self.login_frame, text="Rodyti slaptažodį", variable=show_password_var,
+                                                      command=lambda:Controller_login_frame.toggle_selection_checkbox_password(show_password_var, self.password_entry))
+        self.show_password_checkbox.place(relx=0.63, rely=0.651)
 
         self.login_btn = ctk.CTkButton(self.login_frame, text="PRISIJUNGTI", command=lambda:Controller_login_frame.login_user(self.password_entry, self.gmail_entry, self.username_label), width=85, height=26)
         self.login_btn.place(relx=0.390, rely=0.651)
 
-# Import frame
-        self.import_frame = ctk.CTkFrame(self.main_frame_content, width=457, height=301)
-        self.import_frame.place(relx=0.022, rely=0.096)
 
-        self.generate_pdf_progressbar = ttk.Progressbar(self.import_frame, orient="horizontal", length=230, mode="determinate")
-        self.generate_pdf_progressbar.place(relx=0.450, rely=0.754)
-
-        self.generate_pdf_label = ctk.CTkLabel(self.import_frame, text=f"sugeneruota:0/{len(Import.users)}", width=114, height=21)
-        self.generate_pdf_label.place(relx=0.556, rely=0.852)
-
-        self.generate_pdf_btn = ctk.CTkButton(self.import_frame, text="GENERUOTI PDF", command=lambda:generate_pdfs(Import.users, self.generate_pdf_progressbar, self.generate_pdf_label), width=97, height=26)
-        self.generate_pdf_btn.place(relx=0.046, rely=0.754)
-
-        self.inside_import_frame = ctk.CTkFrame(self.import_frame, width=440, height=188)
-        self.inside_import_frame.place(relx=0.023, rely=0.033)
-
-        self.imported_users_textbox = tk.Listbox(self.inside_import_frame, width=25, height=10)
-        self.imported_users_textbox.place(relx=0.376, rely=0.052, relheight=0.88, relwidth=0.573)
-
-        self.import_label = ctk.CTkLabel(self.inside_import_frame, text="PASIRINKITE EXCEL FAILĄ:", width=141, height=21)
-        self.import_label.place(relx=0.024, rely=0.204)
-
-        self.import_btn = ctk.CTkButton(self.inside_import_frame, text="IMPORTUOTI", command=lambda: import_file(self.imported_users_textbox), width=87, height=26)
-        self.import_btn.place(relx=0.096, rely=0.471)
 
 #help frame
         self.help_frame= ctk.CTkFrame(self.main_frame_content, width=457, height=400)
@@ -176,7 +192,7 @@ class NVS_valdymas:
         self.xlsx_label = ctk.CTkLabel(self.help_frame, text=".xlsx")
         self.xlsx_label.place(relx=0.34, rely=0.2)
 
-        self.excel_example_btn = ctk.CTkButton(self.help_frame, text="KURTI", command=lambda: generate_excel_example(self.excel_example_entry.get()), width=87, height=26)
+        self.excel_example_btn = ctk.CTkButton(self.help_frame, text="KURTI", command=lambda: generate_excel_example(self.excel_example_entry.get(), self.user_choice_option_menu), width=87, height=26)
         self.excel_example_btn.place(relx=0.110, rely=0.3)
 
         self.password_create_label = ctk.CTkLabel(
