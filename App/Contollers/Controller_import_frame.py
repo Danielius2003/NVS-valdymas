@@ -11,12 +11,17 @@ from PDF_frames import Agreement_grownup_pdf
 def import_file(textbox, option_menu):
     file_path = filedialog.askopenfilename(filetypes=[("Excel files", "*.xlsx;*.xls")])
     if file_path:
-        textbox.delete(0, tk.END)
+        # Clear textbox
+        textbox.delete("1.0", "end")
+
+        # Import users from file
         Import.import_users(option_menu, file_path)
 
+        # Insert imported users into textbox
         for user in Import.users:
-            print(f"user name in import frame:{user.name}\n")
-            textbox.insert(tk.END, f"{user.nr}: {user.name}\n")
+            print(f"user name in import frame: {user.name}")
+            textbox.insert("end", f"{user.nr}: {user.name}\n")
+
 
 def generate_pdfs(users, export_progress_bar, label, option_menu):
     needed_pdf_format = option_menu.get()

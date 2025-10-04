@@ -99,7 +99,7 @@ class NVS_valdymas:
         self.inside_import_frame = ctk.CTkFrame(self.import_frame, width=440, height=188)
         self.inside_import_frame.place(relx=0.023, rely=0.033)
 
-        self.imported_users_textbox = tk.Listbox(self.inside_import_frame, width=25, height=10)
+        self.imported_users_textbox = ctk.CTkTextbox(self.inside_import_frame, width=25, height=10)
         self.imported_users_textbox.place(relx=0.376, rely=0.052, relheight=0.88, relwidth=0.573)
 
         self.import_label = ctk.CTkLabel(self.inside_import_frame, text="PASIRINKITE EXCEL FAILĄ:", width=141, height=21)
@@ -134,7 +134,7 @@ class NVS_valdymas:
         self.send_email_frame = ctk.CTkFrame(self.write_email_frame, width=410, height=183)
         self.send_email_frame.place(relx=0.022, rely=0.53)
 
-        self.user_selection_listbox = tk.Listbox(self.send_email_frame, selectmode=tk.MULTIPLE, width=25, height=10)
+        self.user_selection_listbox = ctk.CTkTextbox(self.send_email_frame, selectmode=tk.MULTIPLE, width=25, height=10)
         self.user_selection_listbox.place(relx=0.505, rely=0.162, relheight=0.768, relwidth=0.456)
         
 
