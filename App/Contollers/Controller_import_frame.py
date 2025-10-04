@@ -2,20 +2,24 @@ from tkinter import filedialog, messagebox
 import tkinter as tk
 from Common import *
 import Import
-import PDF_creation
+from PDF_frames import NVS_pdf
+from PDF_frames import Invoice_pdf
+from PDF_frames import Agreement_child_pdf
+from PDF_frames import Agreement_grownup_pdf
 
 
-def import_file(textbox):
+def import_file(textbox, option_menu):
     file_path = filedialog.askopenfilename(filetypes=[("Excel files", "*.xlsx;*.xls")])
     if file_path:
         textbox.delete(0, tk.END)
-        Import.import_users(file_path)
+        Import.import_users(option_menu, file_path)
 
         for user in Import.users:
             print(f"user name in import frame:{user.name}\n")
             textbox.insert(tk.END, f"{user.nr}: {user.name}\n")
 
-def generate_pdfs(users, export_progress_bar, label):
+def generate_pdfs(users, export_progress_bar, label, option_menu):
+    needed_pdf_format = option_menu.get()
     export_progress_bar["value"] = 0
     custom_error_message = ''
     generated_pdf_list = "\n"
@@ -27,9 +31,22 @@ def generate_pdfs(users, export_progress_bar, label):
     for user in users:
         try:
             if is_valid(user):
-                pdf_file_path = f"{user.name} {user.invoice_nr}.pdf"
-                print(f"pdf file path in export func:{pdf_file_path}")
-                PDF_creation.create_pdf(pdf_file_path, user)
+                if needed_pdf_format == "NVŠ":
+                    pdf_file_path = f"{user.name} {user.invoice_nr}.pdf"
+                    NVS_pdf.create_nvs_pdf(pdf_file_path, user)
+
+                elif needed_pdf_format == "Sutartys vaikui":
+                    pdf_file_path = f"{user.name} {user.agreement_nr}.pdf"
+                    Agreement_child_pdf.create_agreement_pdf_child(pdf_file_path, user)
+                    
+                elif needed_pdf_format == "Sutartys suaugusiems":
+                    pdf_file_path = f"{user.name} {user.agreement_nr}.pdf"
+                    print("grownup")
+                    Agreement_grownup_pdf.create_agreement_pdf_grownup(pdf_file_path, user)
+
+                elif needed_pdf_format == "Sąskaitos":
+                    pdf_file_path = f"{user.name} {user.invoice_nr}.pdf"
+                    Invoice_pdf.create_invoice_pdf(pdf_file_path, user)
                 index += 1
                 generated_pdf_list += f"{index}:{user.name}\n"
                 #add_to_dict(generated_pdf_list, user.name + "\n")

@@ -1,4 +1,4 @@
-
+import customtkinter as ctk
 import smtplib
 from tkinter import messagebox
 from Common import safe_print
@@ -36,3 +36,9 @@ def login_user(password_entry, email_entry, label):
     else:
         safe_print("No internet")
         messagebox.showerror("Klaida", "Nėra internetinio ryšio")
+
+def toggle_selection_checkbox_password(checkbox_var, password_entry):
+    if checkbox_var.get():
+        password_entry.configure(show="")
+    else:
+        password_entry.configure(show="*")

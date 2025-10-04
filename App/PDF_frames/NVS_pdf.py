@@ -1,7 +1,8 @@
+
 import os
 from fpdf import FPDF
 
-def create_pdf(pdf_file_path, user):
+def create_nvs_pdf(pdf_file_path, user):
 
     font_path = "Res\Fonts\DejaVuSans.ttf"
 
@@ -103,7 +104,7 @@ def create_pdf(pdf_file_path, user):
     pdf.cell(0, 10, user.program, align='C')
     pdf.ln(5)
     small_brackets("(NVŠ programos pavadinimas, kodas Neformaliojo švietimo programų registre) ")
-    section_body("toliau – NVŠ programa) teikiamas nuo Sutarties pasirašymo dienos iki 2025 m rugsėjo mėn. 01 d. ")
+    section_body("toliau – NVŠ programa) teikiamas nuo Sutarties pasirašymo dienos iki 2026 m rugsėjo mėn. 01 d. ")
 
     # Section II: Obligations of the Parties
     section_title("II. Šalių įsipareigojimai", 14)
