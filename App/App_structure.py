@@ -134,7 +134,7 @@ class NVS_valdymas:
         self.send_email_frame = ctk.CTkFrame(self.write_email_frame, width=410, height=183)
         self.send_email_frame.place(relx=0.022, rely=0.53)
 
-        self.user_selection_listbox = ctk.CTkTextbox(self.send_email_frame, selectmode=tk.MULTIPLE, width=25, height=10)
+        self.user_selection_listbox = tk.Listbox(self.send_email_frame, selectmode=tk.MULTIPLE, width=25, height=10)
         self.user_selection_listbox.place(relx=0.505, rely=0.162, relheight=0.768, relwidth=0.456)
         
 

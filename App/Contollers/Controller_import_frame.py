@@ -51,6 +51,7 @@ def generate_pdfs(users, export_progress_bar, label, option_menu):
 
                 elif needed_pdf_format == "Sąskaitos":
                     pdf_file_path = f"{user.name} {user.invoice_nr}.pdf"
+                    print(f"pdf_file_path: {pdf_file_path}")
                     Invoice_pdf.create_invoice_pdf(pdf_file_path, user)
                 index += 1
                 generated_pdf_list += f"{index}:{user.name}\n"

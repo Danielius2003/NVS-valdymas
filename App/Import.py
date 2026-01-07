@@ -423,24 +423,40 @@ def Invoice_import_users(file_path):
         workbook = openpyxl.load_workbook(file_path, data_only=True)
         sheet = workbook.active  # Get the first sheet
 
-        headers = {
-            "Nr": None,
-            "Pirkėjas": None,
-            "Kaina": None,
-            "Serija": None,
-            "Pavadinimas": None,
-            "Gmail": None
+        header_aliases = {
+            "Nr": ["Nr", "Numeris", "No"],
+            "Pirkėjas": ["Pirkėjas", "Pirkejas", "Vardas, pavarde", "Vardas Pavarde", "vardas, pavarde", "vardas"],
+            "Kaina": ["Kaina", "Price", "Suma", "Eur"],
+            "Serija": ["Serija", "Serijos nr", "Series", "Saskaitos"],
+            "Pavadinimas": ["Pavadinimas", "Prekė", "Produktas"],
+            "Gmail": ["Gmail", "El. paštas", "Email", "E-mail"]
         }
+
 
         actual_headers = [get_cell_value(cell) for cell in sheet[1]]
         for header in actual_headers:
             safe_print(f"actual headers:{header}")
 
-        # Fuzzy match headers
-        for key in headers.keys():
-            match = process.extractOne(key, actual_headers, scorer=fuzz.token_sort_ratio)
-            if match and match[1] > 50:  # Use a threshold of 80 for similarity
-                headers[key] = actual_headers.index(match[0])
+        headers = {key: None for key in header_aliases}
+
+        for canonical_key, aliases in header_aliases.items():
+            best_match = None
+            best_score = 0
+
+            for alias in aliases:
+                match = process.extractOne(
+                    alias,
+                    actual_headers,
+                    scorer=fuzz.token_sort_ratio
+                )
+
+                if match and match[1] > best_score:
+                    best_match = match
+                    best_score = match[1]
+
+            if best_match and best_score > 60:  # threshold
+                headers[canonical_key] = actual_headers.index(best_match[0])
+
 
         # Check if all headers are found
         missing_headers = [key for key, value in headers.items() if value is None]
